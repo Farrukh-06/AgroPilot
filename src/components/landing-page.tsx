@@ -103,9 +103,9 @@ export default function LandingPage() {
               <div className="window-heading"><div><small>EHTİYATLAR</small><strong>Ehtiyatlara qısa baxış</strong></div><span className="window-action">Bütün mövqelər <b>⌄</b></span></div>
               <div className="inventory-table">
                 <div className="inventory-table-head"><span>Məhsul</span><span>Yerləşmə</span><span>Status</span></div>
-                {[['Bitkiçilik resursları', 'A anbarı'], ['Əkin ləvazimatları', 'B anbarı'], ['Avadanlıq', 'Əsas anbar']].map((row) => <div className="inventory-row" key={row[0]}><span className="inventory-item"><i />{row[0]}</span><span>{row[1]}</span><span className="stock-status"><i />İzlənilir</span></div>)}
+                <div className="inventory-table-empty">İş məkanınıza real məhsul qeydləri əlavə etdikdə burada görünəcək.</div>
               </div>
-              <p className="preview-note">Nümunə görünüş · iş məkanınızda öz qeydləriniz göstərilir</p>
+              <p className="preview-note">Nümunə məhsul və ehtiyat rəqəmləri göstərilmir.</p>
             </div>
           </div>
           <div className="finance-note"><span className="finance-note-icon"><FeatureIcon name="finance" /></span><span><small>MALİYYƏ İCMALI</small><strong>Gəlir və xərclər</strong><em>Biznes göstəricilərini bir yerdə nəzərdən keçirin</em></span><span className="finance-note-arrow" aria-hidden="true">↗</span></div>
@@ -117,8 +117,8 @@ export default function LandingPage() {
           <div className="insight-copy"><span className="eyebrow eyebrow-light">BİZNES İCMALI</span><h2>Qeydlərinizi daha faydalı biznes mənzərəsinə çevirin.</h2><p>Fəaliyyəti zaman üzrə izləyin, vacib göstəriciləri bir araya gətirin və qərarlarınızı təxminə deyil, real məlumata əsaslandırın.</p><Link className="button button-light" href="/sign-up">Biznesinizi aydın görün <ArrowIcon /></Link></div>
           <div className="insight-visual" aria-label="Hesabat görünüşünün nümunəsi">
             <div className="insight-report-head"><span><b>Fəaliyyət göstəriciləri</b><small>Hesabatlar və təhlil</small></span><span className="report-period">Aylıq <b>⌄</b></span></div>
-            <div className="insight-chart"><div className="chart-y-axis"><span>—</span><span>—</span><span>—</span><span>—</span></div><div className="chart-plot"><i /><i /><i /><i /><div className="bar-pair"><span /><span /></div><div className="bar-pair"><span /><span /></div><div className="bar-pair"><span /><span /></div><div className="bar-pair"><span /><span /></div><div className="bar-pair"><span /><span /></div><div className="bar-pair"><span /><span /></div></div></div>
-            <div className="insight-chart-legend"><span><i />Gəlir</span><span><i />Xərclər</span><small>Nümunə görünüş</small></div>
+            <div className="insight-chart-empty">Burada yalnız iş məkanınızda qeydə alınmış gəlir və xərclər göstərilir. Məlumat yoxdursa, qrafik də boş qalır.</div>
+            <p className="insight-chart-note">Göstəricilər real əməliyyatlardan hesablanır.</p>
           </div>
         </div>
       </section>

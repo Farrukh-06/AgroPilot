@@ -16,7 +16,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className="bg-background">
+    <html lang={locale} className="bg-background" data-scroll-behavior="smooth">
       <body className="bg-background font-sans text-foreground antialiased">
         <I18nProvider locale={locale}>{children}</I18nProvider>
       </body>

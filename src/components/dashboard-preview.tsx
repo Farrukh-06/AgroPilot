@@ -16,7 +16,7 @@ export function DashboardPreview() {
             </div>
           ))}
         </div>
-        <div className="preview-org"><span className="org-avatar">F</span><span>Fermer təsərrüfatı<small>Sahibkar</small></span></div>
+        <div className="preview-org"><span className="org-avatar">A</span><span>İş məkanınız<small>İstifadəçi</small></span></div>
       </aside>
       <div className="preview-content">
         <div className="preview-topbar"><span className="preview-crumb">İş məkanı <b>/</b> İcmal</span><span className="preview-status"><i /> Nümunə</span></div>
@@ -26,9 +26,8 @@ export function DashboardPreview() {
         </div>
         <div className="preview-panels">
           <section className="preview-chart-panel" aria-label="Biznes göstəriciləri qrafikinin nümunəsi">
-            <div className="preview-panel-title"><div><strong>Biznes göstəriciləri</strong><span>Gəlir və xərclərin zaman üzrə dəyişməsi</span></div><span className="chart-key"><i /> Fəaliyyət</span></div>
-            <div className="preview-chart"><i /><i /><i /><i /><svg viewBox="0 0 560 160" preserveAspectRatio="none" aria-hidden="true"><path className="chart-area" d="M0 132C46 125 56 115 94 120s57-29 95-24 49 8 91-24 58 8 95-8 55 14 90-16 62 4 95-24V160H0Z"/><path className="chart-line" d="M0 132C46 125 56 115 94 120s57-29 95-24 49 8 91-24 58 8 95-8 55 14 90-16 62 4 95-24"/></svg></div>
-            <div className="preview-months"><span>Yan</span><span>Fev</span><span>Mar</span><span>Apr</span><span>May</span><span>İyn</span></div>
+            <div className="preview-panel-title"><div><strong>Biznes göstəriciləri</strong><span>Yalnız qeydə alınmış əməliyyatlar göstərilir</span></div></div>
+            <div className="preview-chart"><i /><i /><i /><i /><span className="preview-chart-empty">Real məlumat daxil olduqda qrafik görünəcək.</span></div>
           </section>
           <section className="preview-activity"><strong>Son fəaliyyət</strong><p className="empty-activity"><span className="activity-dot" /> İş məkanınızdan istifadə etdikcə fəaliyyət burada görünəcək.</p><a href="/sign-up">İş məkanınızı qurun <span aria-hidden="true">→</span></a></section>
         </div>

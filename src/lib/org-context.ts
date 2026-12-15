@@ -13,6 +13,28 @@ export type OrgContext = {
 };
 
 /** Loads the org for the current user. RLS guarantees non-members get null. */
+export async function getWorkspacePath(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+): Promise<string | null> {
+  const { data: member, error: memberError } = await supabase
+    .from("organization_members")
+    .select("organization_id")
+    .eq("user_id", userId)
+    .limit(1)
+    .maybeSingle();
+  if (memberError) throw new Error("Unable to load organization membership.");
+  if (!member) return null;
+
+  const { data: org, error: orgError } = await supabase
+    .from("organizations")
+    .select("slug")
+    .eq("id", member.organization_id)
+    .maybeSingle();
+  if (orgError) throw new Error("Unable to load organization.");
+  return org?.slug ? `/${org.slug}/overview` : null;
+}
+
 export const getOrgContext = cache(async (slug: string): Promise<OrgContext | null> => {
   const supabase = await createClient();
   const {

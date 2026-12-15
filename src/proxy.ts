@@ -11,10 +11,17 @@ function redirectTo(request: NextRequest, path: string, from: NextResponse) {
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (path === "/") return NextResponse.next({ request });
+  const isPublic = path === "/" || AUTH_PAGES.includes(path) || path.startsWith("/auth/");
+  const hasSupabaseConfig = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  );
+
+  if (!hasSupabaseConfig) {
+    const response = NextResponse.next({ request });
+    return isPublic ? response : redirectTo(request, "/sign-in", response);
+  }
 
   const { response, user } = await updateSession(request);
-  const isPublic = AUTH_PAGES.includes(path) || path.startsWith("/auth/");
 
   if (!user && !isPublic) return redirectTo(request, "/sign-in", response);
   if (user && AUTH_PAGES.includes(path)) return redirectTo(request, "/", response);
