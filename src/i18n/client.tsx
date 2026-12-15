@@ -3,7 +3,7 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { makeT, formatMoney, formatNumber, formatDate, type Locale, type TFunction } from "./index";
 
 type Ctx = { locale: Locale; t: TFunction };
-const I18nContext = createContext<Ctx>({ locale: "en", t: makeT("en") });
+const I18nContext = createContext<Ctx>({ locale: "az", t: makeT("az") });
 
 export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
   const value = useMemo(() => ({ locale, t: makeT(locale) }), [locale]);

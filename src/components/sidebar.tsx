@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "@/app/actions";
 import { useT } from "@/i18n/client";
-import LanguageSwitcher from "./language-switcher";
 import { Icon, LogoMark } from "./icons";
 
 type Item = { key: string; labelKey: string; href: string; built: boolean; group: string };
@@ -51,7 +50,7 @@ export default function Sidebar(props: { orgName: string; roleName: string; emai
 
   const footer = (
     <div className="space-y-3 border-t border-neutral-200/80 p-4">
-      <LanguageSwitcher className="w-full" />
+      <p className="text-xs font-medium text-neutral-500">{t("lang.az")}</p>
       <div className="flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-sm font-semibold text-green-800">
           {(props.email[0] ?? "?").toUpperCase()}

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <Link className={`landing-brand${compact ? " landing-brand-compact" : ""}`} href="/" aria-label="AgroPilot home">
+    <Link className={`landing-brand${compact ? " landing-brand-compact" : ""}`} href="/" aria-label="AgroPilot ana səhifə">
       <span className="brand-symbol" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none">
           <path d="M25.8 5.4C15 6.1 7.8 10.7 7.1 18.1c-.3 3.1 1.6 5.1 4.5 4.8 6.2-.7 11-6.3 14.2-17.5Z" fill="currentColor" />

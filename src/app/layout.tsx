@@ -4,8 +4,8 @@ import { getLocale } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 
 export const metadata: Metadata = {
-  title: "AgroPilot | Agricultural Business Management",
-  description: "Manage agricultural inventory, warehouses, operations, finances, and reporting in one connected business workspace.",
+  title: "AgroPilot | Aqrar biznesin idarə edilməsi",
+  description: "Aqrar biznesin ehtiyatlarını, anbarlarını, əməliyyatlarını, maliyyəsini və hesabatlarını vahid iş məkanında idarə edin.",
 };
 export const viewport: Viewport = {
   width: "device-width",
