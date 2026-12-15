@@ -1,0 +1,26 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { updateSession } from "@/lib/supabase/proxy";
+
+const AUTH_PAGES = ["/sign-in", "/sign-up", "/forgot-password"];
+
+function redirectTo(request: NextRequest, path: string, from: NextResponse) {
+  const res = NextResponse.redirect(new URL(path, request.url));
+  from.cookies.getAll().forEach((c) => res.cookies.set(c));
+  return res;
+}
+
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (path === "/") return NextResponse.next({ request });
+
+  const { response, user } = await updateSession(request);
+  const isPublic = AUTH_PAGES.includes(path) || path.startsWith("/auth/");
+
+  if (!user && !isPublic) return redirectTo(request, "/sign-in", response);
+  if (user && AUTH_PAGES.includes(path)) return redirectTo(request, "/", response);
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+};
