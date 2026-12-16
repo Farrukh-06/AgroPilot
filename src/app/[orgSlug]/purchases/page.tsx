@@ -15,7 +15,7 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
   const supabase = await createClient();
   const can = (p: string) => ctx.permissions.has(p);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const todayIso = today();
+  const todayIso = today(ctx.timezone);
   const monthStart = todayIso.slice(0, 8) + "01";
 
   const [purR, supR, ops] = await Promise.all([

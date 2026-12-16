@@ -8,6 +8,7 @@ import { Card, Table, Td, PageTitle, Field, Select, StatCard, Badge } from "@/co
 import { ActionForm } from "@/components/form";
 import { createSite, updateSite } from "@/app/business-actions";
 import { num, type Row } from "@/lib/inventory-data";
+import { thisYear } from "@/lib/dates";
 
 export default async function ProductionPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -18,7 +19,8 @@ export default async function ProductionPage({ params }: { params: Promise<{ org
   const supabase = await createClient();
   const canWrite = ctx.permissions.has("production.write");
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const yearStart = `${new Date().getUTCFullYear()}-01-01`;
+  const year = thisYear(ctx.timezone);
+  const yearStart = `${year}-01-01`;
 
   const [sitesR, cyclesR, expR, harvR] = await Promise.all([
     supabase.from("cost_centers").select("id,name,area,area_unit,notes,is_active").eq("type", ctx.businessType).order("name"),
@@ -59,7 +61,7 @@ export default async function ProductionPage({ params }: { params: Promise<{ org
         <StatCard label={`${site.plural} sayı`} value={formatNumber(sites.length, locale, 0)} />
         <StatCard label="Ümumi sahə" value={`${formatNumber(totalArea, locale, 2)} ${AREA_UNITS[site.unit]}`} />
         <StatCard label="Aktiv əkinlər" value={formatNumber(activeCount, locale, 0)} />
-        <StatCard label={`Xərclər (${new Date().getUTCFullYear()})`} value={ctx.permissions.has("finance.read") ? money(totalCost) : "—"} />
+        <StatCard label={`Xərclər (${year})`} value={ctx.permissions.has("finance.read") ? money(totalCost) : "—"} />
       </section>
 
       <Card title={site.plural} help="Resurs sərfi və xərclər bu il üzrə hesablanır. Resurs sərfini “Ehtiyatlar → Sərf” bölməsində müvafiq yerə bağlayın.">

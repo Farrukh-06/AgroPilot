@@ -12,7 +12,7 @@ export const en = {
   "common.product": "Product", "common.warehouse": "Warehouse", "common.category": "Category",
   "common.method": "Payment method", "common.reference": "Reference", "common.phone": "Phone",
   "common.email": "Email", "common.address": "Address", "common.location": "Location",
-  "msg.saved": "Saved.",
+  "msg.saved": "Saved.", "msg.type_changed": "Business type changed. Now fill in the details for the new type.", "msg.invite_created": "Invitation link created. Copy it below and send it.",
   // language names
   "lang.en": "English", "lang.az": "Azərbaycanca", "lang.ru": "Русский",
   // auth
@@ -31,7 +31,7 @@ export const en = {
   "err.full_name": "Enter your full name", "err.passwords_match": "Passwords do not match",
   "err.invalid_credentials": "Invalid email or password", "err.business_name": "Business name is required",
   "err.country": "Country is required", "err.currency": "Currency must be a 3-letter code",
-  "err.select_business_type": "Select your business type", "err.out_of_range": "A value is outside the allowed range.", "err.email_taken": "An account with this email already exists. Sign in instead.", "err.weak_password": "Choose a stronger password.", "err.rate_limit": "Too many attempts. Please wait a minute and try again.", "err.signup_disabled": "Registration is temporarily unavailable.", "err.select_activity": "Select at least one business activity", "err.generic": "Something went wrong. Please try again.",
+  "err.select_business_type": "Select your business type", "err.out_of_range": "A value is outside the allowed range.", "err.email_taken": "An account with this email already exists. Sign in instead.", "err.weak_password": "Choose a stronger password.", "err.rate_limit": "Too many attempts. Please wait a minute and try again.", "err.signup_disabled": "Registration is temporarily unavailable.", "err.harvest_stock_pair": "Select both a product and a warehouse to add the harvest to stock.", "err.harvest_posted": "This harvest was added to stock and cannot be deleted. Use a stock adjustment instead.", "err.org_exists": "You already have an organization.", "err.invite_invalid": "This invitation link is no longer valid.", "err.invite_email": "This invitation was sent to a different email address.", "err.role_rank": "You cannot assign or change a role equal to or higher than your own.", "err.last_owner": "An organization must keep at least one owner.", "err.invite_limit": "Too many open invitations. Revoke some first.", "err.select_activity": "Select at least one business activity", "err.generic": "Something went wrong. Please try again.",
   "err.limit": "You have reached the maximum number of organizations.", "err.not_allowed": "You do not have permission to do this.",
   "err.insufficient_stock": "Not enough stock available.", "err.overpay": "The payment exceeds the outstanding amount.",
   "err.paid_exceeds": "The paid amount exceeds the total.", "err.expiry_mismatch": "This batch already exists with a different expiry date.",

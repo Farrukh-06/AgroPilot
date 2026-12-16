@@ -33,4 +33,4 @@ export async function loadOperationData(s: SupabaseClient, locale: Locale, noExp
 
 /** Strip characters that have meaning inside a PostgREST filter expression. */
 export const cleanSearch = (q: string) => q.replace(/[%,()*\\:]/g, " ").trim().slice(0, 60);
-export const today = () => new Date().toISOString().slice(0, 10);
+export { today } from "@/lib/dates";

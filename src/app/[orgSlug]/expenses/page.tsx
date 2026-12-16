@@ -16,7 +16,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
   const supabase = await createClient();
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const pct = (n: number) => new Intl.NumberFormat(INTL_LOCALE[locale], { style: "percent", maximumFractionDigits: 1 }).format(n);
-  const todayIso = today();
+  const todayIso = today(ctx.timezone);
   const monthStart = todayIso.slice(0, 8) + "01";
   const yearStart = todayIso.slice(0, 4) + "-01-01";
 

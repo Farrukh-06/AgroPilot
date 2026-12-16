@@ -41,7 +41,7 @@ export const MODULES: AppModule[] = [
   m("expenses", "finance.read", "finance", true, true),
   m("payments", "finance.read", "finance", false),
   m("reports", "reports.read", "finance", false),
-  m("settings", "org.manage", "system", false),
+  m("settings", null, "system", true),
 ];
 
 /** Modules for a business type: typed modules only when the type uses them, then by permission. */

@@ -9,6 +9,7 @@ import { BarChart } from "@/components/charts";
 import Tabs from "@/components/tabs";
 import { loadOperationData, today, num, type Row } from "@/lib/inventory-data";
 import { OpeningStockForm, StockOutForm, TransferForm, AdjustInForm, PurchaseForm, QuickSupplierForm, QuickCostCenterForm } from "@/components/business-forms";
+import { dayOffset } from "@/lib/dates";
 
 export default async function InventoryPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -21,8 +22,8 @@ export default async function InventoryPage({ params }: { params: Promise<{ orgS
   const qty = (n: number) => formatNumber(n, locale, 3);
   const compact = (n: number) => new Intl.NumberFormat(INTL_LOCALE[locale], { notation: "compact", maximumFractionDigits: 1 }).format(n);
   const label = (n: number) => (Math.abs(n) >= 10000 ? compact(n) : formatNumber(Math.round(n), locale, 0));
-  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
-  const todayIso = today();
+  const in30 = dayOffset(30, ctx.timezone);
+  const todayIso = today(ctx.timezone);
 
   const [prodR, expR, movR, trendR, whR, ops] = await Promise.all([
     supabase.from("products").select("id,name,unit,qty_on_hand,inventory_value,min_stock,is_active"),
@@ -60,23 +61,23 @@ export default async function InventoryPage({ params }: { params: Promise<{ orgS
           content: (
             <div className="space-y-6">
               <p className="text-sm text-neutral-500">{t("inv.receive_help")}</p>
-              <PurchaseForm slug={slug} today={today()} suppliers={ops.suppliers} products={ops.products} warehouses={ops.warehouses} currency={ctx.currency} />
+              <PurchaseForm slug={slug} today={today(ctx.timezone)} suppliers={ops.suppliers} products={ops.products} warehouses={ops.warehouses} currency={ctx.currency} />
               {can("contacts.write") && <div className="border-t border-neutral-100 pt-5"><QuickSupplierForm slug={slug} /></div>}
             </div>
           ),
         },
-        { id: "opening", label: t("inv.tab_opening"), content: (<div className="space-y-4"><p className="text-sm text-neutral-500">{t("inv.opening_help")}</p><OpeningStockForm slug={slug} today={today()} products={ops.products} warehouses={ops.warehouses} /></div>) },
-        { id: "consume", label: t("inv.tab_consume"), content: (<div className="space-y-4"><p className="text-sm text-neutral-500">{t("inv.consume_help")}</p><StockOutForm slug={slug} today={today()} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} costCenters={ops.costCenters} reasons={["consumption"]} />{can("finance.write") && <div className="border-t border-neutral-100 pt-5"><QuickCostCenterForm slug={slug} /></div>}</div>) },
+        { id: "opening", label: t("inv.tab_opening"), content: (<div className="space-y-4"><p className="text-sm text-neutral-500">{t("inv.opening_help")}</p><OpeningStockForm slug={slug} today={today(ctx.timezone)} products={ops.products} warehouses={ops.warehouses} /></div>) },
+        { id: "consume", label: t("inv.tab_consume"), content: (<div className="space-y-4"><p className="text-sm text-neutral-500">{t("inv.consume_help")}</p><StockOutForm slug={slug} today={today(ctx.timezone)} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} costCenters={ops.costCenters} reasons={["consumption"]} />{can("finance.write") && <div className="border-t border-neutral-100 pt-5"><QuickCostCenterForm slug={slug} /></div>}</div>) },
         {
           id: "adjust", label: t("inv.tab_adjust"),
           content: (
             <div className="grid gap-8 xl:grid-cols-2">
-              <div className="space-y-4"><h3 className="font-semibold text-neutral-900">{t("inv.adjust_increase")}</h3><p className="text-sm text-neutral-500">{t("inv.adjust_increase_help")}</p><AdjustInForm slug={slug} today={today()} products={ops.products} warehouses={ops.warehouses} /></div>
-              <div className="space-y-4"><h3 className="font-semibold text-neutral-900">{t("inv.adjust_decrease")}</h3><StockOutForm slug={slug} today={today()} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} costCenters={[]} reasons={["write_off"]} /></div>
+              <div className="space-y-4"><h3 className="font-semibold text-neutral-900">{t("inv.adjust_increase")}</h3><p className="text-sm text-neutral-500">{t("inv.adjust_increase_help")}</p><AdjustInForm slug={slug} today={today(ctx.timezone)} products={ops.products} warehouses={ops.warehouses} /></div>
+              <div className="space-y-4"><h3 className="font-semibold text-neutral-900">{t("inv.adjust_decrease")}</h3><StockOutForm slug={slug} today={today(ctx.timezone)} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} costCenters={[]} reasons={["write_off"]} /></div>
             </div>
           ),
         },
-        { id: "transfer", label: t("inv.tab_transfer"), content: (<div className="space-y-4"><p className="text-sm text-neutral-500">{t("inv.transfer_help")}</p><TransferForm slug={slug} today={today()} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} /></div>) },
+        { id: "transfer", label: t("inv.tab_transfer"), content: (<div className="space-y-4"><p className="text-sm text-neutral-500">{t("inv.transfer_help")}</p><TransferForm slug={slug} today={today(ctx.timezone)} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} /></div>) },
       ].filter(Boolean) as { id: string; label: string; content: React.ReactNode }[]
     : [];
 

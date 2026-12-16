@@ -23,7 +23,11 @@ export async function proxy(request: NextRequest) {
 
   const { response, user } = await updateSession(request);
 
-  if (!user && !isPublic) return redirectTo(request, "/sign-in", response);
+  if (!user && !isPublic) {
+    // Invitation links bring the person back after signing in / up.
+    const next = /^\/invite\/[a-f0-9]{64}$/.test(path) ? `?next=${encodeURIComponent(path)}` : "";
+    return redirectTo(request, `/sign-in${next}`, response);
+  }
   if (user && AUTH_PAGES.includes(path)) return redirectTo(request, "/", response);
   return response;
 }

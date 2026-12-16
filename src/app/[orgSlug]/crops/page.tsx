@@ -8,6 +8,7 @@ import { Card, Table, Td, PageTitle, Field, Select, Badge, StatCard, TextArea } 
 import { ActionForm } from "@/components/form";
 import { createCropCycle, updateCropStage, recordHarvest, deleteHarvest } from "@/app/business-actions";
 import { num, today, type Row } from "@/lib/inventory-data";
+import { dayOffset, thisYear } from "@/lib/dates";
 
 export default async function CropsPage({ params, searchParams }: { params: Promise<{ orgSlug: string }>; searchParams: Promise<{ show?: string }> }) {
   const { orgSlug } = await params;
@@ -19,8 +20,8 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
   const supabase = await createClient();
   const canWrite = ctx.permissions.has("production.write");
   const slug = ctx.org.slug;
-  const todayIso = today();
-  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const todayIso = today(ctx.timezone);
+  const in30 = dayOffset(30, ctx.timezone);
 
   let cq = supabase.from("crop_cycles")
     .select("id,cost_center_id,crop,variety,area,planted_on,expected_harvest_on,stage,expected_yield,yield_unit,notes")
@@ -28,12 +29,18 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
   if (show === "active") cq = cq.neq("stage", "completed");
   else if (show === "completed") cq = cq.eq("stage", "completed");
 
-  const [cyclesR, sitesR, harvR, allActiveR] = await Promise.all([
+  const canStock = ctx.permissions.has("inventory.write");
+  const [cyclesR, sitesR, harvR, allActiveR, prodR, whR] = await Promise.all([
     cq,
     supabase.from("cost_centers").select("id,name,area_unit").eq("type", ctx.businessType).eq("is_active", true).order("name"),
-    supabase.from("harvests").select("id,crop_cycle_id,harvest_date,quantity,unit,notes").order("harvest_date", { ascending: false }).order("created_at", { ascending: false }).limit(500),
+    supabase.from("harvests").select("id,crop_cycle_id,harvest_date,quantity,unit,notes,posted_to_stock,warehouse_id").order("harvest_date", { ascending: false }).order("created_at", { ascending: false }).limit(500),
     supabase.from("crop_cycles").select("id,crop,variety,stage,expected_harvest_on,yield_unit,cost_center_id").neq("stage", "completed").order("crop"),
+    canStock ? supabase.from("products").select("id,name,unit").eq("is_active", true).order("name") : Promise.resolve({ data: [] as Row[] }),
+    canStock ? supabase.from("warehouses").select("id,name").eq("is_active", true).order("name") : Promise.resolve({ data: [] as Row[] }),
   ]);
+  const products = (prodR.data ?? []) as Row[];
+  const warehouses = (whR.data ?? []) as Row[];
+  const warehouseName = new Map(warehouses.map((w) => [w.id as string, w.name as string]));
   const cycles = (cyclesR.data ?? []) as Row[];
   const sites = (sitesR.data ?? []) as Row[];
   const siteName = new Map(sites.map((s) => [s.id as string, s.name as string]));
@@ -56,7 +63,8 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
   const upcoming = active.filter((c) => c.expected_harvest_on && c.expected_harvest_on <= in30);
   const cycleLabel = (c: Row | undefined) => (c ? `${c.crop}${c.variety ? ` · ${c.variety}` : ""}${c.cost_center_id && siteName.get(c.cost_center_id) ? ` · ${siteName.get(c.cost_center_id)}` : ""}` : "—");
   const stageOpts = STAGES.map((s) => ({ value: s.value, label: s.label }));
-  const yearStart = `${new Date().getUTCFullYear()}-01-01`;
+  const year = thisYear(ctx.timezone);
+  const yearStart = `${year}-01-01`;
   const yearHarvest = new Map<string, number>();
   for (const h of harvests) if (h.harvest_date >= yearStart) yearHarvest.set(h.unit, (yearHarvest.get(h.unit) ?? 0) + num(h.quantity));
 
@@ -67,7 +75,7 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Aktiv əkinlər" value={formatNumber(active.length, locale, 0)} />
         <StatCard label="30 gün ərzində yığım" value={formatNumber(upcoming.length, locale, 0)} tone={upcoming.length ? "warn" : undefined} />
-        <StatCard label={`Yığım (${new Date().getUTCFullYear()})`} value={yearHarvest.size ? [...yearHarvest].map(([u, q]) => `${formatNumber(q, locale, 1)} ${u}`).join(", ") : "—"} />
+        <StatCard label={`Yığım (${year})`} value={yearHarvest.size ? [...yearHarvest].map(([u, q]) => `${formatNumber(q, locale, 1)} ${u}`).join(", ") : "—"} />
         <StatCard label={site.plural} value={formatNumber(sites.length, locale, 0)} />
       </section>
 
@@ -143,6 +151,17 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
                     <Field label="Vahid" name="unit" required defaultValue="kq" maxLength={16} />
                   </div>
                 </div>
+                {canStock && products.length > 0 && warehouses.length > 0 && (
+                  <fieldset className="space-y-3 rounded-xl border border-neutral-200 p-4">
+                    <legend className="px-1 text-sm font-medium text-neutral-800">Anbara mədaxil (istəyə bağlı)</legend>
+                    <p className="text-xs text-neutral-500">Məhsul və anbar seçsəniz, yığılan miqdar həmin məhsulun anbar qalığına əlavə olunur və satışda istifadə edilə bilər. Miqdar məhsulun öz vahidində hesablanır.</p>
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <Select label="Məhsul" name="productId" options={products.map((p) => ({ value: p.id, label: `${p.name} · ${p.unit}` }))} placeholder="Anbara əlavə etmə" />
+                      <Select label="Anbar" name="warehouseId" options={warehouses.map((w) => ({ value: w.id, label: w.name }))} placeholder="—" />
+                      <Field label={`Maya dəyəri / vahid (${ctx.currency})`} name="unitCost" type="number" step="0.0001" min="0" placeholder="0" />
+                    </div>
+                  </fieldset>
+                )}
                 <TextArea label="Qeyd (keyfiyyət, sort, alıcı…)" name="notes" />
               </ActionForm>
             )}
@@ -156,10 +175,10 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
             <tr key={h.id} className="hover:bg-neutral-50/70">
               <Td>{formatDate(h.harvest_date, locale)}</Td>
               <Td>{cycleLabel(cycleById.get(h.crop_cycle_id))}</Td>
-              <Td right>{formatNumber(num(h.quantity), locale, 3)} {h.unit}</Td>
+              <Td right>{formatNumber(num(h.quantity), locale, 3)} {h.unit}{h.posted_to_stock && <span className="ml-2"><Badge tone="green">Anbarda{h.warehouse_id && warehouseName.get(h.warehouse_id) ? `: ${warehouseName.get(h.warehouse_id)}` : ""}</Badge></span>}</Td>
               <td className="max-w-[18rem] truncate px-3 py-2 text-neutral-600">{h.notes ?? "—"}</td>
               <Td>
-                {canWrite && (
+                {canWrite && !h.posted_to_stock && (
                   <ActionForm action={deleteHarvest} submitLabel="Sil" variant="danger" bare confirm="Bu yığım qeydi silinsin?" className="flex">
                     <input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={h.id} />
                   </ActionForm>

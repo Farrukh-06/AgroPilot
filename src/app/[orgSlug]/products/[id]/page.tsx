@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: { params: Promise<{ orgSlu
   }
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const qty = num(p.qty_on_hand);
-  const todayIso = today();
+  const todayIso = today(ctx.timezone);
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-6">

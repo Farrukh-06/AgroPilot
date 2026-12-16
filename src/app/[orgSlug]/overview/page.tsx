@@ -10,6 +10,7 @@ import BusinessSection from "@/components/dashboards/business-section";
 import { Card, Badge, Table, Td } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { BarChart, LineChart, Donut, Sparkline, PALETTE } from "@/components/charts";
+import { today, addDays, monthStart } from "@/lib/dates";
 
 type Report = {
   revenue: number; expenses_total: number; net_operating_profit: number; closing_inventory_value: number;
@@ -28,10 +29,10 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
   const can = (p: string) => ctx.permissions.has(p);
   const none = Promise.resolve({ data: null as Row[] | null });
 
-  const now = new Date();
-  const todayIso = now.toISOString().slice(0, 10);
-  const in30 = new Date(now.getTime() + 30 * 864e5).toISOString().slice(0, 10);
-  const months = Array.from({ length: 6 }, (_, i) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5 + i, 1)));
+  const tz = ctx.timezone;
+  const todayIso = today(tz);
+  const in30 = addDays(todayIso, 30);
+  const months = Array.from({ length: 6 }, (_, i) => new Date(`${monthStart(i - 5, tz)}T00:00:00Z`));
   const iso = (d: Date) => d.toISOString().slice(0, 10);
 
   const money = (n: number) => formatMoney(n, locale, ctx.currency);

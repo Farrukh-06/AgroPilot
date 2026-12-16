@@ -6,6 +6,7 @@ import { businessConfig } from "@/config/business-types";
 import { Card, Table, Td, PageTitle, Badge, StatCard } from "@/components/ui";
 import { SaleForm, QuickCustomerForm, PaymentForm } from "@/components/business-forms";
 import { loadOperationData, num, today, type Row } from "@/lib/inventory-data";
+import { dayOffset } from "@/lib/dates";
 
 export default async function SalesPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -15,8 +16,8 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
   const supabase = await createClient();
   const can = (p: string) => ctx.permissions.has(p);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const monthStart = today().slice(0, 8) + "01";
-  const since90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const monthStart = today(ctx.timezone).slice(0, 8) + "01";
+  const since90 = dayOffset(-90, ctx.timezone);
 
   const [salesR, custR, itemsR, ops] = await Promise.all([
     supabase.from("sale_balances").select("id,customer_id,sale_date,total_amount,paid_amount,outstanding_amount").order("sale_date", { ascending: false }).limit(100),
@@ -89,12 +90,12 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
       {ops && (
         <section className="grid gap-4 xl:grid-cols-2">
           <Card title={t("sale.new")} help={t("sale.help")}>
-            <SaleForm slug={ctx.org.slug} today={today()} customers={customers.map((c) => ({ value: c.id, label: c.name }))} products={ops.products} warehouses={ops.warehouses} currency={ctx.currency} />
+            <SaleForm slug={ctx.org.slug} today={today(ctx.timezone)} customers={customers.map((c) => ({ value: c.id, label: c.name }))} products={ops.products} warehouses={ops.warehouses} currency={ctx.currency} />
             {can("contacts.write") && <div className="mt-5 border-t border-neutral-100 pt-5"><QuickCustomerForm slug={ctx.org.slug} /></div>}
           </Card>
           {can("finance.write") && (
             <Card title="Müştəridən ödəniş" help={t("pay.help")}>
-              <PaymentForm only="customer_receipt" slug={ctx.org.slug} today={today()} purchases={[]}
+              <PaymentForm only="customer_receipt" slug={ctx.org.slug} today={today(ctx.timezone)} purchases={[]}
                 sales={sales.filter((s) => num(s.outstanding_amount) > 0).map((s) => ({ value: s.id, label: `${formatDate(s.sale_date, locale)} · ${s.customer_id ? custName.get(s.customer_id) ?? "—" : t("sale.walk_in")} · ${money(num(s.outstanding_amount))}` }))} />
             </Card>
           )}

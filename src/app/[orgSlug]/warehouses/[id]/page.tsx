@@ -33,7 +33,7 @@ export default async function WarehousePage({ params }: { params: Promise<{ orgS
   batches.forEach((b) => byProduct.set(b.product_id, (byProduct.get(b.product_id) ?? 0) + num(b.qty_on_hand)));
   const totalValue = [...byProduct.entries()].reduce((s, [pid, q]) => s + q * avg(pid), 0);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const todayIso = today();
+  const todayIso = today(ctx.timezone);
 
   return (
     <div className="mx-auto max-w-[1200px] space-y-6">
@@ -85,7 +85,7 @@ export default async function WarehousePage({ params }: { params: Promise<{ orgS
       {canWrite && ops && (
         <>
           <Card title={t("inv.tab_transfer")} help={t("inv.transfer_help")}>
-            <TransferForm slug={slug} today={today()} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} defaultFrom={w.id} />
+            <TransferForm slug={slug} today={today(ctx.timezone)} products={ops.products} warehouses={ops.warehouses} batches={ops.batches} defaultFrom={w.id} />
           </Card>
           <Card title={t("wh.edit")}>
             <ActionForm action={updateWarehouse} submitLabel={t("common.save")}>

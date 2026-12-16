@@ -1,17 +1,21 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { use, useActionState } from "react";
 import { signUp } from "@/app/actions";
 import { AuthCard, Field } from "@/components/ui";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { useT } from "@/i18n/client";
 
-export default function SignUpPage() {
+export default function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+  const { next } = use(searchParams);
+  const nextOk = next && /^\/invite\/[a-f0-9]{64}$/.test(next) ? next : undefined;
+  const q = nextOk ? `?next=${encodeURIComponent(nextOk)}` : "";
   const t = useT();
   const [state, action, pending] = useActionState(signUp, undefined);
   return (
     <AuthCard title={t("auth.sign_up_title")} subtitle={t("auth.sign_up_sub")}>
       <form action={action} className="space-y-4">
+        {nextOk && <input type="hidden" name="next" value={nextOk} />}
         <Field label={t("auth.full_name")} name="fullName" required autoComplete="name" />
         <Field label={t("auth.email")} name="email" type="email" required autoComplete="email" />
         <Field label={t("auth.password_min")} name="password" type="password" required autoComplete="new-password" />
@@ -19,7 +23,7 @@ export default function SignUpPage() {
         <SubmitButton pending={pending}>{t("auth.create_account")}</SubmitButton>
       </form>
       <p className="text-sm text-neutral-500">
-        {t("auth.have_account")} <Link href="/sign-in" className="text-primary hover:underline">{t("auth.sign_in")}</Link>
+        {t("auth.have_account")} <Link href={`/sign-in${q}`} className="text-primary hover:underline">{t("auth.sign_in")}</Link>
       </p>
     </AuthCard>
   );

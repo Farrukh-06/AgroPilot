@@ -5,12 +5,13 @@ import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { ACTIVITY_VALUES } from "@/config/activities";
 import { isLocale, type Locale } from "@/i18n";
 import { LOCALE_COOKIE } from "@/i18n/server";
 import { mapDbError } from "@/lib/db-errors";
 import { getOnboardingState } from "@/lib/org-context";
 import { BUSINESS, BUSINESS_TYPES, type BusinessTypeConfig } from "@/config/business-types";
+import { parseDetails } from "@/lib/business-details";
+import { safeNext } from "@/lib/safe-next";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -59,7 +60,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
     saved = (s as { locale?: string } | null)?.locale;
   }
   if (isLocale(saved)) await writeLocaleCookie(saved);
-  redirect("/");
+  redirect(safeNext(formData.get("next")) ?? "/");
 }
 
 /** Maps Supabase Auth errors to dictionary keys. */
@@ -80,18 +81,19 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: first(parsed.error) };
   const supabase = await createClient();
+  const next = safeNext(formData.get("next"));
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${await siteUrl()}/auth/callback`,
+      emailRedirectTo: `${await siteUrl()}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     },
   });
   if (error) return { error: authError(error) };
   // Supabase returns a user with no identities when the email is already registered (anti-enumeration).
   if (data.user && (data.user.identities?.length ?? 0) === 0) return { error: "err.email_taken" };
-  if (data.session) redirect("/onboarding");
+  if (data.session) redirect(next ?? "/onboarding");
   return { message: "auth.account_created" };
 }
 
@@ -125,45 +127,6 @@ export async function signOut() {
 }
 
 const optional = (s: z.ZodString) => s.or(z.literal("")).optional();
-
-const onboarding = z.object({
-  name: z.string().trim().min(2, "err.business_name").max(120, "err.business_name"),
-  country: z.string().trim().min(2, "err.country").max(80, "err.country"),
-  city: optional(z.string().trim().max(80)),
-  phone: optional(z.string().trim().max(40)),
-  email: z.email("err.contact_email").or(z.literal("")).optional(),
-  currency: z.string().trim().length(3, "err.currency"),
-  locale: z.enum(["en", "az", "ru"]),
-  activities: z.array(z.enum(ACTIVITY_VALUES)).min(1, "err.select_activity"),
-});
-
-export async function createOrganization(_: FormState, formData: FormData): Promise<FormState> {
-  const raw = { ...Object.fromEntries(formData), activities: formData.getAll("activities") };
-  const parsed = onboarding.safeParse(raw);
-  if (!parsed.success) return { error: first(parsed.error) };
-  const v = parsed.data;
-
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_organization", {
-    p_name: v.name,
-    p_country: v.country,
-    p_city: v.city ?? null,
-    p_phone: v.phone ?? null,
-    p_email: v.email ?? null,
-    p_activities: v.activities,
-    p_currency: v.currency.toUpperCase(),
-    p_locale: v.locale,
-  });
-  if (error || !data) return { error: mapDbError(error) };
-
-  // The language chosen during setup becomes the user's preference.
-  await writeLocaleCookie(v.locale);
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (user) await supabase.from("profiles").update({ locale: v.locale }).eq("id", user.id);
-  redirect(`/${(data as { slug: string }).slug}/overview`);
-}
 
 /* ---------------- business onboarding (2 steps, resumable) ---------------- */
 
@@ -202,36 +165,6 @@ export async function startOnboarding(_: FormState, formData: FormData): Promise
   await supabase.from("profiles").update({ locale: "az" }).eq("id", user.id);
   revalidatePath("/onboarding");
   redirect("/onboarding?step=details");
-}
-
-/** Validates step-2 answers against the business type's field list; unknown keys are dropped. */
-function parseDetails(cfg: BusinessTypeConfig, formData: FormData): { details?: Record<string, unknown>; error?: string } {
-  const details: Record<string, unknown> = {};
-  for (const f of cfg.details) {
-    if (f.kind === "multi") {
-      const vals = formData.getAll(`d_${f.key}`).map(String).filter((x) => f.options.some((o) => o.value === x));
-      if (f.required && vals.length === 0) return { error: "err.required" };
-      if (vals.length) details[f.key] = vals;
-      continue;
-    }
-    const raw = String(formData.get(`d_${f.key}`) ?? "").trim();
-    if (!raw) {
-      if (f.required) return { error: "err.required" };
-      continue;
-    }
-    if (f.kind === "number") {
-      const n = Number(raw.replace(",", "."));
-      if (!Number.isFinite(n)) return { error: "err.number" };
-      if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) return { error: "err.out_of_range" };
-      details[f.key] = n;
-    } else if (f.kind === "select") {
-      if (!f.options.some((o) => o.value === raw)) return { error: "err.generic" };
-      details[f.key] = raw;
-    } else {
-      details[f.key] = raw.slice(0, f.max ?? 200);
-    }
-  }
-  return { details };
 }
 
 /** Step 2: type-specific details. Saves them, creates chosen inventory categories, warehouse and production sites. */

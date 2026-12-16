@@ -10,6 +10,8 @@ export type OrgContext = {
   role: { key: string; name: string };
   currency: string;
   orgLocale: string;
+  /** IANA time zone used for "today" and month boundaries (default Asia/Baku). */
+  timezone: string;
   permissions: Set<string>;
   /** Business type chosen in onboarding (drives modules, fields and the dashboard). */
   businessType: BusinessType;
@@ -95,7 +97,7 @@ export const getOrgContext = cache(async (slug: string): Promise<OrgContext | nu
       .eq("organization_id", org.id)
       .eq("user_id", user.id)
       .maybeSingle(),
-    supabase.from("organization_settings").select("currency,locale").eq("organization_id", org.id).maybeSingle(),
+    supabase.from("organization_settings").select("currency,locale,timezone").eq("organization_id", org.id).maybeSingle(),
     supabase.from("organization_profiles").select("business_type,region,details,onboarding_completed_at").eq("organization_id", org.id).maybeSingle(),
   ]);
 
@@ -117,6 +119,7 @@ export const getOrgContext = cache(async (slug: string): Promise<OrgContext | nu
     role: { key: role.key, name: role.name },
     currency: (settings as { currency?: string } | null)?.currency ?? "AZN",
     orgLocale: (settings as { locale?: string } | null)?.locale ?? "en",
+    timezone: (settings as { timezone?: string } | null)?.timezone ?? "Asia/Baku",
     permissions: new Set(role.role_permissions.map((p) => p.permission_key)),
   };
 });

@@ -6,6 +6,7 @@ import { attrText, businessConfig, AREA_UNITS, STAGES, stageLabel, type Business
 import { Card, Badge, Table, Td } from "@/components/ui";
 import { PALETTE } from "@/components/charts";
 import { num, type Row } from "@/lib/inventory-data";
+import { today, addDays } from "@/lib/dates";
 
 type Props = { ctx: OrgContext; locale: Locale };
 
@@ -69,9 +70,9 @@ async function TradeSection({ ctx, locale, biz }: Props & { biz: BusinessTypeCon
   const s = await createClient();
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const in60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const since90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const todayIso = today(ctx.timezone);
+  const in60 = addDays(todayIso, 60);
+  const since90 = addDays(todayIso, -90);
 
   const [prodR, catR, batchR, itemsR] = await Promise.all([
     s.from("products").select("id,name,unit,qty_on_hand,inventory_value,min_stock,category_id,is_active,attributes").eq("is_active", true),
@@ -197,10 +198,10 @@ async function ProductionSection({ ctx, locale, biz }: Props & { biz: BusinessTy
   const s = await createClient();
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const year = new Date().getUTCFullYear();
+  const todayIso = today(ctx.timezone);
+  const year = Number(todayIso.slice(0, 4));
   const yearStart = `${year}-01-01`;
-  const todayIso = new Date().toISOString().slice(0, 10);
-  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const in30 = addDays(todayIso, 30);
 
   const [sitesR, cyclesR, harvR, expR] = await Promise.all([
     s.from("cost_centers").select("id,name,area,area_unit").eq("type", ctx.businessType).eq("is_active", true).order("name"),

@@ -285,12 +285,26 @@ export async function updateCropStage(_: FormState, fd: FormData) {
     s.from("crop_cycles").update({ stage: d.stage }).eq("id", d.id).eq("organization_id", c.org.id));
 }
 export async function recordHarvest(_: FormState, fd: FormData) {
-  return act(fd, base.extend({ cycleId: z.uuid("err.required"), date, qty: posNum, unit: reqText(16), notes: optText(500) }), "production.write", (d, c, s) =>
-    s.from("harvests").insert({
-      organization_id: c.org.id, crop_cycle_id: d.cycleId, harvest_date: d.date, quantity: d.qty, unit: d.unit, notes: d.notes ?? null,
-    }));
+  const schema = base.extend({
+    cycleId: z.uuid("err.required"), date, qty: posNum, unit: optText(16), notes: optText(500),
+    productId: optUuid, warehouseId: optUuid, unitCost: optNonNeg,
+  });
+  return act(fd, schema, "production.write", async (d, c, s) => {
+    // Posting to stock needs both a product and a warehouse, and inventory rights.
+    if (!!d.productId !== !!d.warehouseId) return { error: { message: "err.harvest_stock_pair" } };
+    if (d.productId && !c.permissions.has("inventory.write")) return { error: { message: "err.not_allowed" } };
+    if (!d.productId && !d.unit) return { error: { message: "err.required" } };
+    return s.rpc("record_harvest", {
+      p_org: c.org.id, p_cycle: d.cycleId, p_date: d.date, p_qty: d.qty, p_unit: d.unit ?? null, p_notes: d.notes ?? null,
+      p_product: d.productId ?? null, p_warehouse: d.warehouseId ?? null, p_unit_cost: d.unitCost ?? 0,
+    });
+  });
 }
 export async function deleteHarvest(_: FormState, fd: FormData) {
-  return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", (d, c, s) =>
-    s.from("harvests").delete().eq("id", d.id).eq("organization_id", c.org.id));
+  return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", async (d, c, s) => {
+    const { data, error } = await s.from("harvests").delete().eq("id", d.id).eq("organization_id", c.org.id).select("id");
+    if (error) return { error };
+    // Harvests already posted to stock are protected by RLS: nothing is deleted.
+    return { error: data?.length ? null : { message: "err.harvest_posted" } };
+  });
 }

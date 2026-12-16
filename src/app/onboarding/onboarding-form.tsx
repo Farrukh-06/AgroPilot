@@ -5,6 +5,7 @@ import { completeOnboarding, signOut, startOnboarding } from "@/app/actions";
 import { BUSINESS, BUSINESS_TYPES, type BusinessType, type BusinessTypeConfig, type DetailField } from "@/config/business-types";
 import { FormMessage, SubmitButton } from "@/components/form";
 import { LogoMark } from "@/components/icons";
+import { DetailInput } from "@/components/detail-input";
 
 const input = "app-control w-full rounded-lg border px-3 py-3 text-base outline-none transition focus:ring-2 focus:ring-primary/20";
 
@@ -101,43 +102,6 @@ export function BusinessStartForm({ initial }: { initial?: StartValues }) {
       <FormMessage state={state} />
       <div className="flex justify-end"><SubmitButton pending={pending}>Davam et →</SubmitButton></div>
     </form>
-  );
-}
-
-function DetailInput({ f }: { f: DetailField }) {
-  const name = `d_${f.key}`;
-  if (f.kind === "select")
-    return (
-      <Label text={f.label} required={f.required}>
-        <select name={name} required={f.required} defaultValue="" className={input}>
-          <option value="">Seçin…</option>
-          {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      </Label>
-    );
-  if (f.kind === "multi")
-    return (
-      <fieldset className="sm:col-span-2">
-        <legend className="mb-1 text-sm font-medium text-neutral-700">{f.label}</legend>
-        <div className="flex flex-wrap gap-2">
-          {f.options.map((o) => (
-            <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-200 px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-green-50">
-              <input type="checkbox" name={name} value={o.value} className="accent-green-700" />{o.label}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    );
-  if (f.kind === "number")
-    return (
-      <Label text={f.suffix ? `${f.label} (${f.suffix})` : f.label} required={f.required}>
-        <input name={name} type="number" inputMode="decimal" required={f.required} min={f.min} max={f.max} step={f.step ?? "any"} className={input} />
-      </Label>
-    );
-  return (
-    <Label text={f.label} required={f.required}>
-      <input name={name} required={f.required} maxLength={f.max ?? 200} placeholder={f.placeholder} className={input} />
-    </Label>
   );
 }
 
