@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org-context";
 import { mapDbError } from "@/lib/db-errors";
 import type { FormState } from "./actions";
+import { businessConfig, STAGE_VALUES } from "@/config/business-types";
 
 // Every message below is a dictionary key; the UI translates it.
 const first = (e: z.ZodError) => e.issues[0]?.message ?? "err.generic";
@@ -78,17 +79,35 @@ export async function deleteCategory(_: FormState, fd: FormData) {
 }
 
 const productFields = { name: reqText(120), sku: optText(60), kind: z.enum(["input", "produce", "other"]), categoryId: optUuid, minStock: nonNeg };
+/** Type-specific product fields (`a_<key>`), validated against the organization's business type. Unknown keys are dropped. */
+function productAttributes(fd: FormData, businessType: string): Record<string, string | number> {
+  const out: Record<string, string | number> = {};
+  for (const f of businessConfig(businessType).productAttributes) {
+    const raw = String(fd.get(`a_${f.key}`) ?? "").trim();
+    if (!raw) continue;
+    if (f.kind === "number") {
+      const n = Number(raw.replace(",", "."));
+      if (Number.isFinite(n) && (f.min === undefined || n >= f.min) && (f.max === undefined || n <= f.max)) out[f.key] = n;
+    } else if (f.kind === "select") {
+      if (f.options.some((o) => o.value === raw)) out[f.key] = raw;
+    } else out[f.key] = raw.slice(0, f.max ?? 80);
+  }
+  return out;
+}
+
 export async function createProduct(_: FormState, fd: FormData) {
   return act(fd, base.extend({ ...productFields, unit: reqText(16) }), "inventory.write", (d, c, s) =>
     s.from("products").insert({
       organization_id: c.org.id, name: d.name, sku: d.sku ?? null, unit: d.unit, kind: d.kind,
-      category_id: d.categoryId ?? null, min_stock: d.minStock,
+      category_id: d.categoryId ?? null, min_stock: d.minStock, attributes: productAttributes(fd, c.businessType),
     }));
 }
 export async function updateProduct(_: FormState, fd: FormData) {
   return act(fd, base.extend({ id: z.uuid("err.required"), ...productFields }), "inventory.write", (d, c, s) =>
-    s.from("products").update({ name: d.name, sku: d.sku ?? null, kind: d.kind, category_id: d.categoryId ?? null, min_stock: d.minStock })
-      .eq("id", d.id).eq("organization_id", c.org.id));
+    s.from("products").update({
+      name: d.name, sku: d.sku ?? null, kind: d.kind, category_id: d.categoryId ?? null, min_stock: d.minStock,
+      ...(fd.has("attrs") ? { attributes: productAttributes(fd, c.businessType) } : {}),
+    }).eq("id", d.id).eq("organization_id", c.org.id));
 }
 export async function setProductActive(_: FormState, fd: FormData) {
   return act(fd, base.extend({ id: z.uuid("err.required"), active: z.enum(["true", "false"]) }), "inventory.write", (d, c, s) =>
@@ -227,4 +246,51 @@ export async function recordPayment(_: FormState, fd: FormData) {
     s.rpc("record_payment", {
       p_org: c.org.id, p_kind: d.kind, p_ref: d.ref, p_amount: d.amount, p_date: d.date, p_method: d.method, p_notes: d.notes ?? null,
     }));
+}
+
+/* ---------------- production: sites, crop cycles, harvests ---------------- */
+const optNum = optNonNeg;
+const areaUnit = z.enum(["m2", "ha", "sot"]);
+
+export async function createSite(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ name: reqText(80), area: optNum, areaUnit, notes: optText(500) }), "production.write", (d, c, s) => {
+    if (c.businessType !== "greenhouse" && c.businessType !== "farm") return Promise.resolve({ error: { message: "Not allowed" } });
+    return s.from("cost_centers").insert({
+      organization_id: c.org.id, name: d.name, type: c.businessType, area: d.area ?? null, area_unit: d.areaUnit, notes: d.notes ?? null,
+    });
+  });
+}
+export async function updateSite(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required"), name: reqText(80), area: optNum, areaUnit, notes: optText(500) }), "production.write", (d, c, s) =>
+    s.from("cost_centers").update({ name: d.name, area: d.area ?? null, area_unit: d.areaUnit, notes: d.notes ?? null })
+      .eq("id", d.id).eq("organization_id", c.org.id).in("type", ["greenhouse", "farm"]));
+}
+
+const stage = z.enum(STAGE_VALUES);
+export async function createCropCycle(_: FormState, fd: FormData) {
+  return act(fd, base.extend({
+    siteId: optUuid, crop: reqText(80), variety: optText(80), area: optNum, plantedOn: optDate, expectedOn: optDate,
+    stage, expectedYield: optNum, yieldUnit: reqText(16), notes: optText(500),
+  }), "production.write", (d, c, s) => {
+    if (d.plantedOn && d.expectedOn && d.expectedOn < d.plantedOn) return Promise.resolve({ error: { message: "err.harvest_before_planting" } });
+    return s.from("crop_cycles").insert({
+      organization_id: c.org.id, cost_center_id: d.siteId ?? null, crop: d.crop, variety: d.variety ?? null, area: d.area ?? null,
+      planted_on: d.plantedOn ?? null, expected_harvest_on: d.expectedOn ?? null, stage: d.stage,
+      expected_yield: d.expectedYield ?? null, yield_unit: d.yieldUnit, notes: d.notes ?? null,
+    });
+  });
+}
+export async function updateCropStage(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required"), stage }), "production.write", (d, c, s) =>
+    s.from("crop_cycles").update({ stage: d.stage }).eq("id", d.id).eq("organization_id", c.org.id));
+}
+export async function recordHarvest(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ cycleId: z.uuid("err.required"), date, qty: posNum, unit: reqText(16), notes: optText(500) }), "production.write", (d, c, s) =>
+    s.from("harvests").insert({
+      organization_id: c.org.id, crop_cycle_id: d.cycleId, harvest_date: d.date, quantity: d.qty, unit: d.unit, notes: d.notes ?? null,
+    }));
+}
+export async function deleteHarvest(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", (d, c, s) =>
+    s.from("harvests").delete().eq("id", d.id).eq("organization_id", c.org.id));
 }

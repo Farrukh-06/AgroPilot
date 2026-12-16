@@ -13,6 +13,8 @@ const P: Record<string, string> = {
   payments: "M2 5h20v14H2z M2 10h20",
   reports: "M4 20V10 M10 20V4 M16 20v-7 M22 20H2",
   settings: "M4 6h16 M4 12h16 M4 18h16 M9 4v4 M15 10v4 M8 16v4",
+  production: "M3 21h18 M4 21V11l8-6 8 6v10 M4 11c5 3 11 3 16 0 M12 5v16",
+  crops: "M12 22V12 M12 12C12 7 8 4 3 4c0 5 4 8 9 8z M12 14c0-4 3-7 9-7 0 5-4 7-9 7z",
   alert: "M12 9v4 M12 17h.01 M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
 };
 

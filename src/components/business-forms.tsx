@@ -4,7 +4,7 @@ import { ActionForm } from "@/components/form";
 import { Field, Select, TextArea } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
 import {
-  openingStock, stockOut, createPurchase, createSale, recordPayment, transferStock, adjustIn, createSupplier, createCostCenter,
+  openingStock, stockOut, createPurchase, createSale, recordPayment, transferStock, adjustIn, createSupplier, createCustomer, createCostCenter, createExpense,
 } from "@/app/business-actions";
 
 export type Opt = { value: string; label: string };
@@ -172,21 +172,21 @@ export function SaleForm({ orgId, slug, today, customers, products, warehouses, 
   );
 }
 
-export function PaymentForm({ orgId, slug, today, purchases, sales }: Base & { purchases: Opt[]; sales: Opt[] }) {
+export function PaymentForm({ orgId, slug, today, purchases, sales, only }: Base & { purchases: Opt[]; sales: Opt[]; only?: "supplier_payment" | "customer_receipt" }) {
   const { t } = useI18n();
-  const [kind, setKind] = useState<"supplier_payment" | "customer_receipt">("supplier_payment");
+  const [kind, setKind] = useState<"supplier_payment" | "customer_receipt">(only ?? "supplier_payment");
   const refs = kind === "supplier_payment" ? purchases : sales;
   return (
     <ActionForm action={recordPayment} submitLabel={t("common.save")}>
       <Hidden orgId={orgId} slug={slug} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block">
+        {only ? <input type="hidden" name="kind" value={only} /> : <label className="block">
           <span className="mb-1 block text-sm font-medium text-neutral-700">{t("pay.kind")}</span>
           <select name="kind" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)} className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="supplier_payment">{t("pay.supplier_payment")}</option>
             <option value="customer_receipt">{t("pay.customer_receipt")}</option>
           </select>
-        </label>
+        </label>}
         <Select key={kind} label={t("pay.reference")} name="ref" required options={refs} placeholder={refs.length ? t("common.select") : t("pay.none_outstanding")} />
         <Field label={t("common.amount")} name="amount" type="number" step="0.01" min="0" required />
         <Field label={t("common.date")} name="date" type="date" required defaultValue={today} />
@@ -272,6 +272,34 @@ export function QuickCostCenterForm({ slug }: { slug: string }) {
       <Hidden slug={slug} />
       <Field label={t("common.name")} name="name" required />
       <Select label={t("cc.type")} name="type" options={(["greenhouse", "farm", "production_cycle", "general"] as const).map((v) => ({ value: v, label: t(`cc.${v}`) }))} />
+    </ActionForm>
+  );
+}
+
+export function QuickCustomerForm({ slug }: { slug: string }) {
+  const { t } = useI18n();
+  return (
+    <ActionForm action={createCustomer} submitLabel="Müştəri əlavə et" className="grid gap-3 sm:grid-cols-3 sm:items-end">
+      <Hidden slug={slug} />
+      <Field label={t("common.name")} name="name" required />
+      <Field label={t("common.phone")} name="phone" />
+    </ActionForm>
+  );
+}
+
+export function ExpenseForm({ slug, today, costCenters, costCenterLabel }: { slug: string; today: string; costCenters: Opt[]; costCenterLabel: string }) {
+  const { t } = useI18n();
+  const cats = ["production_other", "salaries", "utilities", "rent", "transportation", "maintenance", "other"] as const;
+  return (
+    <ActionForm action={createExpense} submitLabel={t("common.save")}>
+      <Hidden slug={slug} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select label={t("exp.category")} name="category" required options={cats.map((c) => ({ value: c, label: t(`cat.${c}`) }))} />
+        <Field label={t("common.amount")} name="amount" type="number" step="0.01" min="0" required />
+        <Field label={t("common.date")} name="date" type="date" required defaultValue={today} />
+        {costCenters.length > 0 && <Select label={costCenterLabel} name="costCenterId" options={costCenters} placeholder="—" />}
+      </div>
+      <TextArea label={t("common.description")} name="description" />
     </ActionForm>
   );
 }

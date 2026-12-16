@@ -9,6 +9,8 @@ import { ACTIVITY_VALUES } from "@/config/activities";
 import { isLocale, type Locale } from "@/i18n";
 import { LOCALE_COOKIE } from "@/i18n/server";
 import { mapDbError } from "@/lib/db-errors";
+import { getOnboardingState } from "@/lib/org-context";
+import { BUSINESS, BUSINESS_TYPES, type BusinessTypeConfig } from "@/config/business-types";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -146,5 +148,108 @@ export async function createOrganization(_: FormState, formData: FormData): Prom
     data: { user },
   } = await supabase.auth.getUser();
   if (user) await supabase.from("profiles").update({ locale: v.locale }).eq("id", user.id);
+  redirect(`/${(data as { slug: string }).slug}/overview`);
+}
+
+/* ---------------- business onboarding (2 steps, resumable) ---------------- */
+
+const businessStart = z.object({
+  businessType: z.enum(BUSINESS_TYPES, "err.select_business_type"),
+  name: z.string().trim().min(2, "err.business_name").max(120, "err.business_name"),
+  country: z.string().trim().min(2, "err.country").max(80, "err.country"),
+  region: optional(z.string().trim().max(80)),
+  city: optional(z.string().trim().max(80)),
+  phone: optional(z.string().trim().max(40)),
+  currency: z.string().trim().regex(/^[A-Za-z]{3}$/, "err.currency"),
+});
+
+/** Step 1: business type + identity/location. Creates the organization (or updates it while onboarding is unfinished). */
+export async function startOnboarding(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = businessStart.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: first(parsed.error) };
+  const v = parsed.data;
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+
+  const { error } = await supabase.rpc("start_onboarding", {
+    p_business_type: v.businessType,
+    p_name: v.name,
+    p_country: v.country,
+    p_region: v.region || null,
+    p_city: v.city || null,
+    p_phone: v.phone || null,
+    p_currency: v.currency.toUpperCase(),
+    p_locale: "az",
+  });
+  if (error) return { error: mapDbError(error) };
+  await supabase.from("profiles").update({ locale: "az" }).eq("id", user.id);
+  revalidatePath("/onboarding");
+  redirect("/onboarding?step=details");
+}
+
+/** Validates step-2 answers against the business type's field list; unknown keys are dropped. */
+function parseDetails(cfg: BusinessTypeConfig, formData: FormData): { details?: Record<string, unknown>; error?: string } {
+  const details: Record<string, unknown> = {};
+  for (const f of cfg.details) {
+    if (f.kind === "multi") {
+      const vals = formData.getAll(`d_${f.key}`).map(String).filter((x) => f.options.some((o) => o.value === x));
+      if (f.required && vals.length === 0) return { error: "err.required" };
+      if (vals.length) details[f.key] = vals;
+      continue;
+    }
+    const raw = String(formData.get(`d_${f.key}`) ?? "").trim();
+    if (!raw) {
+      if (f.required) return { error: "err.required" };
+      continue;
+    }
+    if (f.kind === "number") {
+      const n = Number(raw.replace(",", "."));
+      if (!Number.isFinite(n)) return { error: "err.number" };
+      if ((f.min !== undefined && n < f.min) || (f.max !== undefined && n > f.max)) return { error: "err.out_of_range" };
+      details[f.key] = n;
+    } else if (f.kind === "select") {
+      if (!f.options.some((o) => o.value === raw)) return { error: "err.generic" };
+      details[f.key] = raw;
+    } else {
+      details[f.key] = raw.slice(0, f.max ?? 200);
+    }
+  }
+  return { details };
+}
+
+/** Step 2: type-specific details. Saves them, creates chosen inventory categories, warehouse and production sites. */
+export async function completeOnboarding(_: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/sign-in");
+
+  const state = await getOnboardingState(supabase, user.id);
+  if (state.step === "done") redirect(`/${state.slug}/overview`);
+  if (state.step === "start") redirect("/onboarding");
+
+  const cfg = BUSINESS[state.businessType];
+  const { details, error } = parseDetails(cfg, formData);
+  if (error || !details) return { error: error ?? "err.generic" };
+
+  const categories = formData.getAll("categories").map(String).filter((c) => cfg.categories.includes(c));
+  const warehouse = String(formData.get("warehouse") ?? "").trim().slice(0, 80);
+  const siteCount = cfg.site ? Number(details[cfg.site.countKey] ?? 0) : 0;
+  const siteArea = cfg.site ? Number(details[cfg.site.areaKey] ?? 0) : 0;
+
+  const { data, error: rpcError } = await supabase.rpc("complete_onboarding", {
+    p_org: state.org.id,
+    p_details: details,
+    p_categories: categories,
+    p_warehouse: warehouse || null,
+    p_site_count: Number.isFinite(siteCount) ? Math.trunc(siteCount) : 0,
+    p_site_area: Number.isFinite(siteArea) ? siteArea : null,
+  });
+  if (rpcError || !data) return { error: mapDbError(rpcError) };
+  revalidatePath("/", "layout");
   redirect(`/${(data as { slug: string }).slug}/overview`);
 }

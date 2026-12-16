@@ -8,6 +8,8 @@ import { Card, Badge, Table, Td, PageTitle, Field, Select, StatCard } from "@/co
 import { ActionForm } from "@/components/form";
 import { num, today, type Row } from "@/lib/inventory-data";
 import { updateProduct, setProductActive } from "@/app/business-actions";
+import { AttributeFields } from "@/components/attribute-fields";
+import { attrText, businessConfig } from "@/config/business-types";
 
 export default async function ProductPage({ params }: { params: Promise<{ orgSlug: string; id: string }> }) {
   const { orgSlug, id } = await params;
@@ -44,7 +46,7 @@ export default async function ProductPage({ params }: { params: Promise<{ orgSlu
     <div className="mx-auto max-w-[1200px] space-y-6">
       <Link href={`/${slug}/products`} className="text-sm text-neutral-500 hover:text-neutral-800">← {t("common.back")}</Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <PageTitle sub={[p.sku, t(`kind.${p.kind}`)].filter(Boolean).join(" · ")}>{p.name}</PageTitle>
+        <PageTitle sub={[p.sku, t(`kind.${p.kind}`), ...businessConfig(ctx.businessType).productAttributes.filter((f) => (p.attributes ?? {})[f.key] != null).map((f) => `${f.label}: ${attrText(f, p.attributes[f.key])}`)].filter(Boolean).join(" · ")}>{p.name}</PageTitle>
         <div className="flex items-center gap-3">
           {!p.is_active && <Badge>{t("common.archived")}</Badge>}
           {canWrite && (
@@ -72,6 +74,7 @@ export default async function ProductPage({ params }: { params: Promise<{ orgSlu
               <Select label={t("prod.category")} name="categoryId" defaultValue={p.category_id ?? ""} options={cats.map((c) => ({ value: c.id, label: c.name }))} placeholder={t("prod.no_category")} />
               <Select label={t("prod.kind")} name="kind" defaultValue={p.kind} options={[{ value: "input", label: t("kind.input") }, { value: "produce", label: t("kind.produce") }, { value: "other", label: t("kind.other") }]} />
               <Field label={t("prod.min_stock")} name="minStock" type="number" step="0.001" min="0" defaultValue={String(num(p.min_stock))} />
+              <AttributeFields fields={businessConfig(ctx.businessType).productAttributes} values={p.attributes ?? {}} />
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-neutral-700">{t("common.unit")}</span>
                 <input value={p.unit} disabled className="w-full rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-500" />

@@ -1,17 +1,36 @@
 import { redirect } from "next/navigation";
-import { getWorkspacePath } from "@/lib/org-context";
+import { getOnboardingState } from "@/lib/org-context";
 import { createClient } from "@/lib/supabase/server";
-import OnboardingForm from "./onboarding-form";
+import { BUSINESS } from "@/config/business-types";
+import { BusinessStartForm, BusinessDetailsForm, OnboardingShell } from "./onboarding-form";
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in");
 
-  const workspacePath = await getWorkspacePath(supabase, user.id);
-  if (workspacePath) redirect(workspacePath);
+  const state = await getOnboardingState(supabase, user.id);
+  if (state.step === "done") redirect(`/${state.slug}/overview`);
 
-  return <OnboardingForm />;
+  const { step } = await searchParams;
+  const fullName = (user.user_metadata?.full_name as string | undefined) ?? "";
+
+  if (state.step === "start" || step === "start") {
+    const initial = state.step === "details"
+      ? { businessType: state.businessType, name: state.org.name, country: state.org.country, region: state.region ?? "", city: state.org.city ?? "", phone: state.org.contact_phone ?? "", currency: state.currency }
+      : undefined;
+    return (
+      <OnboardingShell step={1} name={fullName}>
+        <BusinessStartForm initial={initial} />
+      </OnboardingShell>
+    );
+  }
+
+  return (
+    <OnboardingShell step={2} name={fullName}>
+      <BusinessDetailsForm config={BUSINESS[state.businessType]} orgName={state.org.name} />
+    </OnboardingShell>
+  );
 }

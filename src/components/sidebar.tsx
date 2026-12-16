@@ -6,10 +6,10 @@ import { signOut } from "@/app/actions";
 import { useT } from "@/i18n/client";
 import { Icon, LogoMark } from "./icons";
 
-type Item = { key: string; labelKey: string; href: string; built: boolean; group: string };
+type Item = { key: string; labelKey: string; label?: string; href: string; built: boolean; group: string };
 const GROUPS = ["main", "inventory", "trade", "finance", "system"] as const;
 
-export default function Sidebar(props: { orgName: string; roleName: string; email: string; items: Item[] }) {
+export default function Sidebar(props: { orgName: string; businessLabel?: string; roleName: string; email: string; items: Item[] }) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -31,12 +31,12 @@ export default function Sidebar(props: { orgName: string; roleName: string; emai
                   <Link key={i.key} href={i.href} onClick={() => setOpen(false)}
                     className={`app-nav-link group flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "is-active" : ""}`}>
                     <Icon name={i.key.replace(/-/g, "_")} className={`app-nav-icon h-[18px] w-[18px]`} />
-                    {t(i.labelKey)}
+                    {i.label ?? t(i.labelKey)}
                   </Link>
                 ) : (
                   <span key={i.key} className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/55">
                     <Icon name={i.key.replace(/-/g, "_")} className="h-[18px] w-[18px] text-white/40" />
-                    <span className="flex-1">{t(i.labelKey)}</span>
+                    <span className="flex-1">{i.label ?? t(i.labelKey)}</span>
                     <span className="rounded-full bg-neutral-100 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-neutral-400">{t("common.soon")}</span>
                   </span>
                 );
@@ -71,7 +71,7 @@ export default function Sidebar(props: { orgName: string; roleName: string; emai
       <LogoMark className="app-sidebar-logo h-8 w-8" />
       <div className="min-w-0">
         <p className="text-base font-bold leading-tight tracking-tight text-current">AgroPilot</p>
-        <p className="truncate text-xs text-current opacity-70">{props.orgName}</p>
+        <p className="truncate text-xs text-current opacity-70">{props.orgName}{props.businessLabel ? ` · ${props.businessLabel}` : ""}</p>
       </div>
     </div>
   );

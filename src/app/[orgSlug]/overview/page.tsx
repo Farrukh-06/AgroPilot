@@ -4,7 +4,9 @@ import { getOrgContext } from "@/lib/org-context";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber, formatDate, INTL_LOCALE } from "@/i18n";
-import { MODULES } from "@/config/modules";
+import { visibleModules } from "@/config/modules";
+import { businessConfig } from "@/config/business-types";
+import BusinessSection from "@/components/dashboards/business-section";
 import { Card, Badge, Table, Td } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { BarChart, LineChart, Donut, Sparkline, PALETTE } from "@/components/charts";
@@ -130,10 +132,17 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
     })),
   ].sort((a, b) => b.sort.localeCompare(a.sort)).slice(0, 10);
 
-  const quick = (["purchases", "sales", "inventory", "expenses"] as const)
-    .map((k) => MODULES.find((m) => m.key === k)!)
-    .filter((m) => m.permission === null || can(m.permission));
-  const quickLabel: Record<string, string> = { purchases: t("ov.qa_purchase"), sales: t("ov.qa_sale"), inventory: t("ov.qa_consume"), expenses: t("ov.qa_expense") };
+  // Quick actions that match the business type (only modules this business actually uses).
+  const biz = businessConfig(ctx.businessType);
+  const quickKeys = biz.site ? (["crops", "inventory", "sales", "expenses"] as const) : (["sales", "purchases", "products", "inventory"] as const);
+  const enabled = visibleModules(ctx.businessType, ctx.permissions);
+  const quick = quickKeys.map((k) => enabled.find((m) => m.key === k)).filter((m): m is NonNullable<typeof m> => !!m);
+  const quickLabel: Record<string, string> = {
+    purchases: t("ov.qa_purchase"), sales: t("ov.qa_sale"), expenses: t("ov.qa_expense"),
+    inventory: biz.site ? t("ov.qa_consume") : "Ehtiyat qalığı",
+    crops: "Yığım / əkin qeyd et",
+    products: biz.value === "seeds_nursery" ? "Yeni sort" : biz.value === "agrochemical" ? "Yeni preparat" : "Yeni məhsul",
+  };
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
@@ -141,7 +150,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-neutral-900">{ctx.org.name}</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {t("dash.greeting")} · {t("dash.period_note", { month: monthLong })}
+            {biz.short} · {t("dash.greeting")} · {t("dash.period_note", { month: monthLong })}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -158,6 +167,11 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
           )}
         </div>
       </div>
+
+      {/* Business-type specific dashboard */}
+      <BusinessSection ctx={ctx} locale={locale} />
+
+      {kpis.length > 0 && <h2 className="pt-2 text-lg font-semibold tracking-tight text-neutral-900">Maliyyə göstəriciləri</h2>}
 
       {/* KPI cards */}
       {kpis.length > 0 && (

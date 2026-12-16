@@ -29,7 +29,7 @@ export const az: Dict = {
   "err.full_name": "Ad və soyadınızı daxil edin", "err.passwords_match": "Şifrələr uyğun gəlmir",
   "err.invalid_credentials": "E-poçt və ya şifrə yanlışdır", "err.business_name": "Biznesin adı tələb olunur",
   "err.country": "Ölkə tələb olunur", "err.currency": "Valyuta 3 hərfli kod olmalıdır",
-  "err.select_activity": "Ən azı bir fəaliyyət növü seçin", "err.generic": "Xəta baş verdi. Yenidən cəhd edin.",
+  "err.select_business_type": "Biznes növünü seçin", "err.out_of_range": "Daxil edilən dəyər icazə verilən aralıqdan kənardır.", "err.select_activity": "Ən azı bir fəaliyyət növü seçin", "err.generic": "Xəta baş verdi. Yenidən cəhd edin.",
   "err.limit": "Təşkilat sayı limitinə çatmısınız.", "err.not_allowed": "Bu əməliyyat üçün icazəniz yoxdur.",
   "err.insufficient_stock": "Kifayət qədər ehtiyat yoxdur.", "err.overpay": "Ödəniş qalıq borcdan çoxdur.",
   "err.paid_exceeds": "Ödənilən məbləğ cəmi məbləğdən çoxdur.", "err.expiry_mismatch": "Bu partiya artıq başqa son istifadə tarixi ilə mövcuddur.",

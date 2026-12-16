@@ -10,6 +10,8 @@ export function mapDbError(e: { message?: string; code?: string } | null | undef
   if (m.includes("not found") || m.includes("Not found")) return "err.not_found";
   if (m.includes("Add at least one item")) return "err.no_items";
   if (m.includes("different warehouses")) return "err.same_warehouse";
+  if (m === "err.harvest_before_planting") return "err.out_of_range";
+  if (e?.code === "23514") return "err.out_of_range";
   if (e?.code === "23503") return "err.in_use";
   if (e?.code === "23505") return "err.duplicate";
   return "err.generic";
