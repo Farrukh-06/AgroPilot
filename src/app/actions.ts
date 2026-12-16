@@ -62,6 +62,18 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   redirect("/");
 }
 
+/** Maps Supabase Auth errors to dictionary keys. */
+function authError(e: { code?: string; status?: number; message?: string }): string {
+  switch (e.code) {
+    case "email_address_invalid": return "err.email";
+    case "user_already_exists": case "email_exists": return "err.email_taken";
+    case "weak_password": return "err.weak_password";
+    case "over_email_send_rate_limit": case "over_request_rate_limit": return "err.rate_limit";
+    case "signup_disabled": return "err.signup_disabled";
+  }
+  return e.status === 429 ? "err.rate_limit" : "err.generic";
+}
+
 export async function signUp(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = credentials
     .extend({ fullName: z.string().trim().min(2, "err.full_name").max(100, "err.full_name") })
@@ -76,8 +88,10 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       emailRedirectTo: `${await siteUrl()}/auth/callback`,
     },
   });
-  if (error) return { error: "err.generic" };
-  if (data.session) redirect("/");
+  if (error) return { error: authError(error) };
+  // Supabase returns a user with no identities when the email is already registered (anti-enumeration).
+  if (data.user && (data.user.identities?.length ?? 0) === 0) return { error: "err.email_taken" };
+  if (data.session) redirect("/onboarding");
   return { message: "auth.account_created" };
 }
 

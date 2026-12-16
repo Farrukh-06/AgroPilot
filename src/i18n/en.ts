@@ -31,7 +31,7 @@ export const en = {
   "err.full_name": "Enter your full name", "err.passwords_match": "Passwords do not match",
   "err.invalid_credentials": "Invalid email or password", "err.business_name": "Business name is required",
   "err.country": "Country is required", "err.currency": "Currency must be a 3-letter code",
-  "err.select_business_type": "Select your business type", "err.out_of_range": "A value is outside the allowed range.", "err.select_activity": "Select at least one business activity", "err.generic": "Something went wrong. Please try again.",
+  "err.select_business_type": "Select your business type", "err.out_of_range": "A value is outside the allowed range.", "err.email_taken": "An account with this email already exists. Sign in instead.", "err.weak_password": "Choose a stronger password.", "err.rate_limit": "Too many attempts. Please wait a minute and try again.", "err.signup_disabled": "Registration is temporarily unavailable.", "err.select_activity": "Select at least one business activity", "err.generic": "Something went wrong. Please try again.",
   "err.limit": "You have reached the maximum number of organizations.", "err.not_allowed": "You do not have permission to do this.",
   "err.insufficient_stock": "Not enough stock available.", "err.overpay": "The payment exceeds the outstanding amount.",
   "err.paid_exceeds": "The paid amount exceeds the total.", "err.expiry_mismatch": "This batch already exists with a different expiry date.",

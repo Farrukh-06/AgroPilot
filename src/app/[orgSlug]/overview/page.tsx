@@ -171,7 +171,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
       {/* Business-type specific dashboard */}
       <BusinessSection ctx={ctx} locale={locale} />
 
-      {kpis.length > 0 && <h2 className="pt-2 text-lg font-semibold tracking-tight text-neutral-900">Maliyyə göstəriciləri</h2>}
+      {kpis.length > 0 && <h2 className="pt-2 text-lg font-semibold tracking-tight text-neutral-900">Maliyyə icmalı</h2>}
 
       {/* KPI cards */}
       {kpis.length > 0 && (
