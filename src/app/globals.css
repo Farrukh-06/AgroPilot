@@ -23,6 +23,29 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+
+.app-sidebar { background: var(--forest); color: var(--white); }
+.app-sidebar .app-sidebar-logo { background-color: color-mix(in srgb, var(--white) 15%, transparent); }
+.app-sidebar-brand { border-color: color-mix(in srgb, var(--white) 18%, transparent); }
+.app-sidebar-nav { scrollbar-color: color-mix(in srgb, var(--white) 28%, transparent) transparent; }
+.app-nav-group { color: color-mix(in srgb, var(--white) 58%, transparent); }
+.app-nav-link { color: color-mix(in srgb, var(--white) 80%, transparent); }
+.app-nav-link:hover { background: color-mix(in srgb, var(--white) 9%, transparent); color: var(--white); }
+.app-nav-link.is-active { background: color-mix(in srgb, var(--white) 15%, transparent); color: var(--white); }
+.app-nav-icon { color: color-mix(in srgb, var(--white) 58%, transparent); }
+.app-nav-link.is-active .app-nav-icon { color: var(--white); }
+.app-sidebar-footer { border-color: color-mix(in srgb, var(--white) 18%, transparent); }
+.app-profile-avatar { background: color-mix(in srgb, var(--white) 17%, transparent); color: var(--white); }
+.app-profile-email { color: var(--white); }
+.app-profile-meta, .app-sidebar-action { color: color-mix(in srgb, var(--white) 68%, transparent); }
+.app-sidebar-action:hover { color: var(--white); }
+.app-control { border-color: var(--border); background: var(--white); color: var(--ink); }
+.app-control::placeholder { color: var(--muted); }
+.app-card { border-color: var(--soft-border); border-radius: 10px; background: var(--white); box-shadow: 0 2px 8px color-mix(in srgb, var(--ink) 4%, transparent); }
+.app-auth-panel { border-color: var(--soft-border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
+.app-mobile-menu { border-color: var(--border); background: var(--white); color: var(--forest); }
+.app-main { background: var(--paper); }
+
 body { min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); }
 button, input, select, textarea { font: inherit; }
 a { color: inherit; }

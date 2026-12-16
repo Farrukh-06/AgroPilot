@@ -18,8 +18,8 @@ export default function SignInPage() {
         <SubmitButton pending={pending}>{t("auth.sign_in")}</SubmitButton>
       </form>
       <div className="flex justify-between text-sm">
-        <Link href="/forgot-password" className="text-green-700 hover:underline">{t("auth.forgot")}</Link>
-        <Link href="/sign-up" className="text-green-700 hover:underline">{t("auth.create_account")}</Link>
+        <Link href="/forgot-password" className="text-primary hover:underline">{t("auth.forgot")}</Link>
+        <Link href="/sign-up" className="text-primary hover:underline">{t("auth.create_account")}</Link>
       </div>
     </AuthCard>
   );

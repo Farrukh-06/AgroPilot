@@ -15,7 +15,7 @@ export default async function OrgLayout({ children, params }: { children: React.
   }));
 
   return (
-    <div className="min-h-screen bg-background lg:flex">
+    <div className="app-main min-h-screen lg:flex">
       <Sidebar orgName={ctx.org.name} roleName={t(`role.${ctx.role.key}`)} email={ctx.user.email ?? ""} items={items} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">{children}</main>
     </div>

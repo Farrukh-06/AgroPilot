@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
+import { LogoMark } from "./icons";
 
 const inputCls =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
+  "app-control w-full rounded-lg border px-3 py-3 text-base outline-none transition focus:ring-2 focus:ring-primary/20";
 
 export function Field(props: {
   label: string; name: string; type?: string; required?: boolean; placeholder?: string;
@@ -45,7 +46,7 @@ export function TextArea({ label, name }: { label: string; name: string }) {
 
 export function Card({ title, children, help }: { title?: string; help?: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-neutral-200/70 bg-white p-5 shadow-sm sm:p-6">
+    <section className="app-card rounded-xl border p-5 sm:p-6">
       {title && <h2 className="text-base font-semibold text-neutral-900">{title}</h2>}
       {help && <p className="mt-1 text-sm text-neutral-500">{help}</p>}
       <div className={title ? "mt-4" : ""}>{children}</div>
@@ -99,13 +100,13 @@ export const Td = ({ children, right }: { children?: ReactNode; right?: boolean 
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 sm:py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
-          <p className="text-2xl font-bold tracking-tight text-primary">AgroPilot</p>
+          <div className="flex items-center gap-3"><LogoMark /><p className="text-xl font-bold tracking-tight text-foreground">AgroPilot</p></div>
           <span className="text-xs font-medium text-neutral-500">Azərbaycanca</span>
         </div>
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="app-auth-panel rounded-2xl border p-6 sm:p-8">
           <h1 className="text-xl font-semibold text-neutral-900">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>}
           <div className="mt-6 space-y-4">{children}</div>

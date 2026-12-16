@@ -19,7 +19,7 @@ export default function SignUpPage() {
         <SubmitButton pending={pending}>{t("auth.create_account")}</SubmitButton>
       </form>
       <p className="text-sm text-neutral-500">
-        {t("auth.have_account")} <Link href="/sign-in" className="text-green-700 hover:underline">{t("auth.sign_in")}</Link>
+        {t("auth.have_account")} <Link href="/sign-in" className="text-primary hover:underline">{t("auth.sign_in")}</Link>
       </p>
     </AuthCard>
   );
