@@ -2,13 +2,14 @@
 import Link from "next/link";
 import { use, useActionState } from "react";
 import { signUp } from "@/app/actions";
+import { safeNext } from "@/lib/safe-next";
 import { AuthCard, Field } from "@/components/ui";
 import { FormMessage, SubmitButton, keepValues } from "@/components/form";
 import { useT } from "@/i18n/client";
 
 export default function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = use(searchParams);
-  const nextOk = next && /^\/invite\/[a-f0-9]{64}$/.test(next) ? next : undefined;
+  const nextOk = safeNext(next) ?? undefined;
   const q = nextOk ? `?next=${encodeURIComponent(nextOk)}` : "";
   const t = useT();
   const [state, action, pending] = useActionState(signUp, undefined);
