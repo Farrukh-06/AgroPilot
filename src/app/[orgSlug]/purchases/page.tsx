@@ -31,7 +31,7 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle action={<><ExportLink href={`/${ctx.org.slug}/export/purchases?from=${today(ctx.timezone).slice(0, 4)}-01-01&to=${today(ctx.timezone)}`}>Excel (bu il)</ExportLink><ExportLink href={`/${ctx.org.slug}/reports`}>Digər dövr…</ExportLink></>} sub={`${ctx.org.name} · ${biz.label}`}>{t("pur.title")}</PageTitle>
+      <PageTitle action={<><ExportLink href={`/${ctx.org.slug}/export/purchases?from=${today(ctx.timezone).slice(0, 4)}-01-01&to=${today(ctx.timezone)}`}>Excel (bu il)</ExportLink><ExportLink href={`/${ctx.org.slug}/reports`}>Digər dövr…</ExportLink></>} sub={`${ctx.org.name} · ${biz.label}`}>{biz.labels?.purchases ?? t("pur.title")}</PageTitle>
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Bu ay satınalma" value={money(month.reduce((a, p) => a + num(p.total_amount), 0))} />
         <StatCard label="Təchizatçı borcu" value={money(debt)} tone={debt > 0 ? "warn" : undefined} />
@@ -56,7 +56,9 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
 
       {ops && (
         <section className="grid gap-4 xl:grid-cols-2">
-          <Card title={t("pur.new")} help={t("pur.help")}>
+          <Card title={t("pur.new")} help={biz.site
+            ? `Toxum, şitil, gübrə, dərman, plyonka, yanacaq alışını qeyd edin — anbara mədaxil olunur. Tam ödənilməyən (nisyə) alış təchizatçı borcuna yazılır. Resurs ${biz.site.plural.toLowerCase()} üzrə sərf olunanda xərc sayılır.`
+            : t("pur.help")}>
             <PurchaseForm slug={ctx.org.slug} today={todayIso} suppliers={ops.suppliers} products={ops.products} warehouses={ops.warehouses} currency={ctx.currency} />
             {can("contacts.write") && <div className="mt-5 border-t border-neutral-100 pt-5"><QuickSupplierForm slug={ctx.org.slug} /></div>}
           </Card>

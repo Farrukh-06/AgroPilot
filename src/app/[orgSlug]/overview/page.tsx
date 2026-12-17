@@ -53,7 +53,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
     can("purchases.read") ? supabase.from("purchase_balances").select("id,supplier_id,purchase_date,due_date,total_amount,paid_amount,outstanding_amount,is_opening").order("purchase_date", { ascending: false }).limit(60) : none,
     can("sales.read") ? supabase.from("sale_balances").select("id,customer_id,sale_date,total_amount,paid_amount,outstanding_amount").eq("is_opening", false).order("sale_date", { ascending: false }).limit(8) : none,
     can("finance.read") ? supabase.from("expenses").select("id,category,amount,expense_date,description,source_type,cash_paid,created_at").order("expense_date", { ascending: false }).order("created_at", { ascending: false }).limit(8) : none,
-    can("finance.read") ? supabase.from("payments").select("id,kind,amount,paid_on,created_at").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(8) : none,
+    can("finance.read") ? supabase.from("payments").select("id,kind,amount,paid_on,created_at").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(30) : none,
     can("contacts.read") ? supabase.from("suppliers").select("id,name") : none,
     can("contacts.read") ? supabase.from("customers").select("id,name") : none,
     can("contacts.read") && can("sales.read")
@@ -133,7 +133,12 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
       date: r.expense_date, sort: r.expense_date, type: t("dash.txn.expense"), desc: [t(`cat.${r.category}`), r.description].filter(Boolean).join(" · "),
       amount: num(r.amount), sign: -1, status: r.cash_paid ? t("dash.status.paid") : t("dash.status.non_cash"), tone: r.cash_paid ? "green" : "neutral",
     })),
-    ...((paymentsR.data ?? []) as Row[]).map((r): Tx => ({
+    // A lump-sum payment is stored once per settled document: show it as the one payment it was.
+    ...Object.values(((paymentsR.data ?? []) as Row[]).reduce<Record<string, Row>>((acc, x) => {
+      const key = `${x.kind}|${x.created_at}|${x.paid_on}`;
+      acc[key] = acc[key] ? { ...acc[key], amount: num(acc[key].amount) + num(x.amount) } : { ...x };
+      return acc;
+    }, {})).map((r): Tx => ({
       date: r.paid_on, sort: r.paid_on, type: r.kind === "supplier_payment" ? t("dash.txn.payment_out") : t("dash.txn.payment_in"), desc: t(`pay.${r.kind}`),
       amount: num(r.amount), sign: r.kind === "supplier_payment" ? -1 : 1, status: t("dash.status.completed"), tone: "green",
     })),
