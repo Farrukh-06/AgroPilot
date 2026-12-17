@@ -1,5 +1,6 @@
 import { Card, StatCard, Table, Td, Badge } from "@/components/ui";
 import { businessConfig } from "@/config/business-types";
+import { AdminShell, phoneDigits } from "@/components/admin-shell";
 
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export type Overview = {
@@ -38,13 +39,6 @@ function health(o: Row, now: number): { label: string; tone: "green" | "amber" |
   return { label: "Passiv", tone: "red" };
 }
 
-const phoneDigits = (p?: string | null) => {
-  const d = (p ?? "").replace(/\D/g, "");
-  if (!d) return null;
-  if (d.startsWith("994")) return d;
-  if (d.startsWith("0") && d.length === 10) return "994" + d.slice(1);
-  return d.length === 9 ? "994" + d : d;
-};
 
 export function AdminDashboard({ o, email }: { o: Overview; email: string }) {
   const t = o.totals;
@@ -54,18 +48,7 @@ export function AdminDashboard({ o, email }: { o: Overview; email: string }) {
   const orgs = o.organizations;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-neutral-200 bg-white">
-        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div>
-            <p className="text-lg font-semibold text-green-800">AgroPilot · Admin</p>
-            <p className="text-xs text-neutral-500">{email} · yenilənib: {new Intl.DateTimeFormat("az", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }).format(new Date(o.generated_at))}</p>
-          </div>
-          <a href="/" className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Tətbiqə qayıt</a>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-screen-2xl space-y-6 px-4 py-6 sm:px-6">
+    <AdminShell email={email} active="usage" sub={`yenilənib: ${new Intl.DateTimeFormat("az", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }).format(new Date(o.generated_at))}`}>
         <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard label="Bizneslər" value={`${n(t.orgs)} (+${n(t.new_orgs_7d)} bu həftə)`} />
           <StatCard label="Son 7 gündə aktiv biznes" value={`${n(t.active_7d)} / ${n(t.orgs_onboarded)}`} />
@@ -177,7 +160,6 @@ export function AdminDashboard({ o, email }: { o: Overview; email: string }) {
           Bu səhifəni yalnız admin siyahısındakı təsdiqlənmiş e-poçt ünvanları görə bilər. Göstərilən məlumatlar ümumi saylardır; bizneslərin
           satış məbləğləri, müştəriləri və məhsulları göstərilmir.
         </p>
-      </main>
-    </div>
+    </AdminShell>
   );
 }

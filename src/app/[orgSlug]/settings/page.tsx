@@ -8,6 +8,7 @@ import { Card, PageTitle, Table, Td, Badge, Field, Select } from "@/components/u
 import { ActionForm } from "@/components/form";
 import { createInvite, revokeInvite, changeMemberRole, removeMember } from "@/app/settings-actions";
 import { OrgSettingsForm, CopyLink } from "./settings-form";
+import { SubscriptionCard } from "@/components/subscription-card";
 import type { Row } from "@/lib/inventory-data";
 
 const RANK: Record<string, number> = { owner: 3, admin: 2 };
@@ -49,6 +50,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ orgSl
   return (
     <div className="mx-auto max-w-[1100px] space-y-6">
       <PageTitle sub={`${ctx.org.name} · ${biz.label}`}>{t("nav.settings")}</PageTitle>
+      {canOrg && <SubscriptionCard orgId={ctx.org.id} orgName={ctx.org.name} timezone={ctx.timezone} />}
 
       <Card title="Biznes profili" help={canOrg ? "Bu məlumatlar hesabatlarda, sənədlərdə və iş panelində istifadə olunur." : "Profil məlumatlarını yalnız sahibkar və administrator dəyişə bilər."}>
         {canOrg ? (
