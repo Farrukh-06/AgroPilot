@@ -30,6 +30,12 @@ export function makeT(locale: Locale): TFunction {
 }
 
 export function formatMoney(n: number, locale: Locale, currency: string) {
+  // Some browsers ship without az-AZ data and print "AZN 1,250.50". Client components re-render
+  // this, so build the same text Node's Intl gives ("1.250,50 ₼") by hand to keep hydration stable.
+  if (locale === "az" && currency === "AZN" && Number.isFinite(n)) {
+    const [i, d] = Math.abs(n).toFixed(2).split(".");
+    return `${n < 0 ? "-" : ""}${i.replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${d}\u00a0₼`;
+  }
   try {
     return new Intl.NumberFormat(INTL_LOCALE[locale], { style: "currency", currency, maximumFractionDigits: 2 }).format(n);
   } catch {
