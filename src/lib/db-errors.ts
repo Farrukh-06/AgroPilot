@@ -7,6 +7,8 @@ export function mapDbError(e: { message?: string; code?: string } | null | undef
   if (m.includes("different e-mail")) return "err.invite_email";
   if (m.includes("higher than your own") || m.includes("equal or higher rank") || m.includes("your own role")) return "err.role_rank";
   if (m.includes("at least one owner")) return "err.last_owner";
+  if (m.includes("Credit sale needs a customer")) return "err.credit_needs_customer";
+  if (m.includes("Due date before sale date")) return "err.due_before_date";
   if (m.includes("Too many open invitations")) return "err.invite_limit";
   if (m.includes("Insufficient stock")) return "err.insufficient_stock";
   if (m.includes("Payment exceeds")) return "err.overpay";

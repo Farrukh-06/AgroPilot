@@ -43,19 +43,22 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
   const monthShort = (d: Date) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "short", timeZone: "UTC" }).format(d);
   const monthLong = new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: "long", year: "numeric", timeZone: "UTC" }).format(months[5]);
 
-  const [reportsRaw, productsR, categoriesR, batchesR, purchasesR, salesR, expensesR, paymentsR, suppliersR, customersR] = await Promise.all([
+  const [reportsRaw, productsR, categoriesR, batchesR, purchasesR, salesR, expensesR, paymentsR, suppliersR, customersR, receivablesR] = await Promise.all([
     can("reports.read") ? Promise.all(months.map((m) => supabase.rpc("monthly_report", { p_org: ctx.org.id, p_month: iso(m) }))) : Promise.resolve(null),
     can("inventory.read") ? supabase.from("products").select("id,name,unit,qty_on_hand,inventory_value,min_stock,category_id,is_active") : none,
     can("inventory.read") ? supabase.from("product_categories").select("id,name") : none,
     can("inventory.read")
       ? supabase.from("stock_batches").select("id,product_id,batch_no,expiry_date,qty_on_hand").gt("qty_on_hand", 0).not("expiry_date", "is", null).lte("expiry_date", in30).order("expiry_date").limit(30)
       : none,
-    can("purchases.read") ? supabase.from("purchase_balances").select("id,supplier_id,purchase_date,due_date,total_amount,paid_amount,outstanding_amount").order("purchase_date", { ascending: false }).limit(60) : none,
-    can("sales.read") ? supabase.from("sale_balances").select("id,customer_id,sale_date,total_amount,paid_amount,outstanding_amount").order("sale_date", { ascending: false }).limit(8) : none,
+    can("purchases.read") ? supabase.from("purchase_balances").select("id,supplier_id,purchase_date,due_date,total_amount,paid_amount,outstanding_amount,is_opening").order("purchase_date", { ascending: false }).limit(60) : none,
+    can("sales.read") ? supabase.from("sale_balances").select("id,customer_id,sale_date,total_amount,paid_amount,outstanding_amount").eq("is_opening", false).order("sale_date", { ascending: false }).limit(8) : none,
     can("finance.read") ? supabase.from("expenses").select("id,category,amount,expense_date,description,source_type,cash_paid,created_at").order("expense_date", { ascending: false }).order("created_at", { ascending: false }).limit(8) : none,
     can("finance.read") ? supabase.from("payments").select("id,kind,amount,paid_on,created_at").order("paid_on", { ascending: false }).order("created_at", { ascending: false }).limit(8) : none,
     can("contacts.read") ? supabase.from("suppliers").select("id,name") : none,
     can("contacts.read") ? supabase.from("customers").select("id,name") : none,
+    can("contacts.read") && can("sales.read")
+      ? supabase.from("customer_balances").select("id,name,outstanding_amount,overdue_amount,next_due_date,oldest_open_date").gt("outstanding_amount", 0).order("overdue_amount", { ascending: false }).order("outstanding_amount", { ascending: false }).limit(50)
+      : none,
   ]);
 
   const reports: Report[] | null = reportsRaw ? reportsRaw.map((r) => (r.data ?? null) as Report) : null;
@@ -116,13 +119,16 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
   const debts = ((purchasesR.data ?? []) as Row[]).filter((p) => num(p.outstanding_amount) > 0)
     .sort((a, b) => String(a.due_date ?? "9999").localeCompare(String(b.due_date ?? "9999")));
 
+  const receivables = (receivablesR.data ?? []) as Row[];
+  const receivableTotal = receivables.reduce((a, c) => a + num(c.outstanding_amount), 0);
+
   // ---- recent transactions ----
   type Tx = { date: string; sort: string; type: string; desc: string; amount: number; sign: 1 | -1 | 0; status: string; tone: "green" | "amber" | "red" | "neutral" };
   const payStatus = (r: Row): Pick<Tx, "status" | "tone"> =>
     num(r.outstanding_amount) <= 0 ? { status: t("dash.status.paid"), tone: "green" } : num(r.paid_amount) > 0 ? { status: t("dash.status.partial"), tone: "amber" } : { status: t("dash.status.unpaid"), tone: "red" };
   const txs: Tx[] = [
     ...((salesR.data ?? []) as Row[]).map((r): Tx => ({ date: r.sale_date, sort: r.sale_date, type: t("dash.txn.sale"), desc: customerName.get(r.customer_id) ?? t("dash.walk_in"), amount: num(r.total_amount), sign: 1, ...payStatus(r) })),
-    ...((purchasesR.data ?? []) as Row[]).slice(0, 8).map((r): Tx => ({ date: r.purchase_date, sort: r.purchase_date, type: t("dash.txn.purchase"), desc: supplierName.get(r.supplier_id) ?? "—", amount: num(r.total_amount), sign: 0, ...payStatus(r) })),
+    ...((purchasesR.data ?? []) as Row[]).filter((r) => !r.is_opening).slice(0, 8).map((r): Tx => ({ date: r.purchase_date, sort: r.purchase_date, type: t("dash.txn.purchase"), desc: supplierName.get(r.supplier_id) ?? "—", amount: num(r.total_amount), sign: 0, ...payStatus(r) })),
     ...((expensesR.data ?? []) as Row[]).map((r): Tx => ({
       date: r.expense_date, sort: r.expense_date, type: t("dash.txn.expense"), desc: [t(`cat.${r.category}`), r.description].filter(Boolean).join(" · "),
       amount: num(r.amount), sign: -1, status: r.cash_paid ? t("dash.status.paid") : t("dash.status.non_cash"), tone: r.cash_paid ? "green" : "neutral",
@@ -352,6 +358,14 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
                   sub={d.due_date ? t("dash.due", { date: formatDate(d.due_date, locale) }) : formatDate(d.purchase_date, locale)}
                   value={money(num(d.outstanding_amount))} badge={d.due_date && d.due_date < todayIso ? t("dash.overdue") : undefined} />
               ))}
+            </AlertGroup>
+            <AlertGroup title={`Müştəri borcları · ${money(receivableTotal)}`} count={receivables.length} visible={can("contacts.read") && can("sales.read")} tone="amber" empty={t("dash.no_alerts")}>
+              {receivables.slice(0, 5).map((c) => (
+                <AlertRow key={c.id} title={c.name}
+                  sub={num(c.overdue_amount) > 0 ? `Vaxtı keçmiş: ${money(num(c.overdue_amount))}` : c.next_due_date ? t("dash.due", { date: formatDate(c.next_due_date, locale) }) : `${formatDate(c.oldest_open_date, locale)} tarixindən`}
+                  value={money(num(c.outstanding_amount))} badge={num(c.overdue_amount) > 0 ? t("dash.overdue") : undefined} />
+              ))}
+              <li className="text-xs"><a href={`/${ctx.org.slug}/customers`} className="font-medium text-green-700 hover:underline">Bütün borclar →</a></li>
             </AlertGroup>
           </div>
         </Card>

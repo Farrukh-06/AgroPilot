@@ -19,8 +19,9 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
   const monthStart = today(ctx.timezone).slice(0, 8) + "01";
   const since90 = dayOffset(-90, ctx.timezone);
 
-  const [salesR, custR, itemsR, ops] = await Promise.all([
-    supabase.from("sale_balances").select("id,customer_id,sale_date,total_amount,paid_amount,outstanding_amount").order("sale_date", { ascending: false }).limit(100),
+  const [salesR, recvR, custR, itemsR, ops] = await Promise.all([
+    supabase.from("sale_balances").select("id,customer_id,sale_date,due_date,total_amount,paid_amount,outstanding_amount,is_opening").order("sale_date", { ascending: false }).limit(100),
+    can("contacts.read") ? supabase.from("customer_balances").select("outstanding_amount,overdue_amount").gt("outstanding_amount", 0).limit(5000) : Promise.resolve({ data: [] as Row[] }),
     can("contacts.read") ? supabase.from("customers").select("id,name").order("name") : Promise.resolve({ data: [] as Row[] }),
     supabase.from("sale_items").select("product_id,quantity,line_total,line_cogs,sales!inner(sale_date)").gte("sales.sale_date", since90).limit(2000),
     can("sales.write") && can("inventory.read") ? loadOperationData(supabase, locale) : Promise.resolve(null),
@@ -28,9 +29,12 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
   const sales = (salesR.data ?? []) as Row[];
   const customers = (custR.data ?? []) as Row[];
   const custName = new Map(customers.map((c) => [c.id as string, c.name as string]));
-  const month = sales.filter((s) => s.sale_date >= monthStart);
+  // Debts carried over from before AgroPilot are balances, not sales.
+  const month = sales.filter((s) => s.sale_date >= monthStart && !s.is_opening);
   const monthTotal = month.reduce((a, s) => a + num(s.total_amount), 0);
-  const receivable = sales.reduce((a, s) => a + num(s.outstanding_amount), 0);
+  const recv = (recvR.data ?? []) as Row[];
+  const receivable = can("contacts.read") ? recv.reduce((a, s) => a + num(s.outstanding_amount), 0) : sales.reduce((a, s) => a + num(s.outstanding_amount), 0);
+  const overdueRecv = recv.reduce((a, s) => a + num(s.overdue_amount), 0);
 
   // best sellers over the last 90 days
   const items = (itemsR.data ?? []) as Row[];
@@ -55,6 +59,12 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
         <StatCard label="Bu ay satış sayı" value={formatNumber(month.length, locale, 0)} />
         <StatCard label="Müştəri borcları" value={money(receivable)} tone={receivable > 0 ? "warn" : undefined} />
       </section>
+      {can("contacts.read") && receivable > 0 && (
+        <p className="-mt-2 text-sm text-neutral-600">
+          {overdueRecv > 0 && <span className="font-medium text-red-700">Vaxtı keçmiş: {money(overdueRecv)}. </span>}
+          <a href={`/${ctx.org.slug}/customers`} className="font-medium text-green-700 hover:underline">Borcları müştərilər üzrə gör və ödəniş qəbul et →</a>
+        </p>
+      )}
 
       <section className="grid gap-4 xl:grid-cols-3">
         <div className="xl:col-span-2">
@@ -63,7 +73,7 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
               {sales.slice(0, 25).map((s) => (
                 <tr key={s.id} className="hover:bg-neutral-50/70">
                   <Td>{formatDate(s.sale_date, locale)}</Td>
-                  <Td>{s.customer_id ? custName.get(s.customer_id) ?? "—" : t("sale.walk_in")}</Td>
+                  <Td>{s.customer_id ? <a href={`/${ctx.org.slug}/customers/${s.customer_id}`} className="hover:underline">{custName.get(s.customer_id) ?? "—"}</a> : t("sale.walk_in")}{s.is_opening && <span className="ml-1 text-xs text-neutral-500">(əvvəlki borc)</span>}</Td>
                   <Td right>{money(num(s.total_amount))}</Td>
                   <Td right>{money(num(s.paid_amount))}</Td>
                   <Td right>{money(num(s.outstanding_amount))}</Td>

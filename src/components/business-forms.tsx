@@ -165,7 +165,9 @@ export function SaleForm({ orgId, slug, today, customers, products, warehouses, 
         <Field label={t("common.date")} name="date" type="date" required defaultValue={today} />
         <Field label={t("sale.received_now")} name="paid" type="number" step="0.01" min="0" defaultValue="0" />
         <Select label={t("common.method")} name="method" options={[{ value: "cash", label: t("method.cash") }, { value: "bank", label: t("method.bank") }, { value: "other", label: t("method.other") }]} />
+        <Field label="Borcun son ödəniş tarixi (nisyə satışda)" name="due" type="date" />
       </div>
+      <p className="text-xs text-neutral-500">Tam ödənilməyən (nisyə) satışda müştərini seçin — qalan məbləğ onun borcuna yazılır və “Müştərilər və borclar” bölməsində görünür.</p>
       <ItemsEditor mode="sale" products={products} warehouses={warehouses} lines={lines} setLines={setLines} currency={currency} />
       <TextArea label={t("common.notes")} name="notes" />
     </ActionForm>

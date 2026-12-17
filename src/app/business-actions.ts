@@ -232,11 +232,11 @@ const saleItem = z.object({
 });
 export async function createSale(_: FormState, fd: FormData) {
   return act(fd, base.extend({
-    customerId: optUuid, date, paid: nonNeg, method, notes: optText(1000), items: parseItems(saleItem),
+    customerId: optUuid, date, due: optDate, paid: nonNeg, method, notes: optText(1000), items: parseItems(saleItem),
   }), "sales.write", (d, c, s) =>
     s.rpc("create_sale", {
       p_org: c.org.id, p_customer: d.customerId ?? null, p_date: d.date, p_items: d.items,
-      p_paid: d.paid, p_method: d.method, p_notes: d.notes ?? null,
+      p_paid: d.paid, p_method: d.method, p_notes: d.notes ?? null, p_due: d.due ?? null,
     }));
 }
 export async function recordPayment(_: FormState, fd: FormData) {

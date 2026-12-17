@@ -19,13 +19,13 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
   const monthStart = todayIso.slice(0, 8) + "01";
 
   const [purR, supR, ops] = await Promise.all([
-    supabase.from("purchase_balances").select("id,supplier_id,purchase_date,due_date,total_amount,paid_amount,outstanding_amount").order("purchase_date", { ascending: false }).limit(100),
+    supabase.from("purchase_balances").select("id,supplier_id,purchase_date,due_date,total_amount,paid_amount,outstanding_amount,is_opening").order("purchase_date", { ascending: false }).limit(100),
     can("contacts.read") ? supabase.from("suppliers").select("id,name").order("name") : Promise.resolve({ data: [] as Row[] }),
     can("purchases.write") && can("inventory.read") ? loadOperationData(supabase, locale) : Promise.resolve(null),
   ]);
   const purchases = (purR.data ?? []) as Row[];
   const supName = new Map(((supR.data ?? []) as Row[]).map((s) => [s.id as string, s.name as string]));
-  const month = purchases.filter((p) => p.purchase_date >= monthStart);
+  const month = purchases.filter((p) => p.purchase_date >= monthStart && !p.is_opening);
   const debt = purchases.reduce((a, p) => a + num(p.outstanding_amount), 0);
   const overdue = purchases.filter((p) => num(p.outstanding_amount) > 0 && p.due_date && p.due_date < todayIso);
 
