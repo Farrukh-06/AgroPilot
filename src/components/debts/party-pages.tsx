@@ -10,6 +10,7 @@ import { PartyCreateForm, PartyEditForm, SettleForm, OpeningDebtForm } from "@/c
 import { cleanSearch, num, type Row } from "@/lib/inventory-data";
 import { today as todayIn, addDays } from "@/lib/dates";
 import { whatsappReminder, telLink } from "@/lib/contact-links";
+import { SharePdfButton } from "@/components/share-pdf";
 import { PARTY as K, loadPartyLedger, type PartyKind as Kind } from "@/lib/debts";
 
 
@@ -133,6 +134,8 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
     ? whatsappReminder({ phone: p.phone, name: p.name, amount: money(outstanding), business: ctx.org.name, dueText: p.next_due_date ? formatDate(p.next_due_date, locale) : undefined })
     : null;
   const tel = telLink(p.phone);
+  const pdfHref = `/${slug}/export/statement-pdf?kind=${kind}&id=${id}`;
+  const pdfName = `Hesab çıxarışı — ${String(p.name).replace(/[\\/:*?"<>|]/g, " ")} — ${today.split("-").reverse().join(".")}.pdf`;
   const canSettle = k.writePerm.some((x) => can(x));
 
   return (
@@ -140,11 +143,12 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link href={`/${slug}/${k.module}`} className="text-sm font-medium text-green-700 hover:underline">← {k.title}</Link>
-          <PageTitle sub={[p.phone, p.address].filter(Boolean).join(" · ") || k.single} action={<ExportLink href={`/${slug}/export/statement?kind=${kind}&id=${id}`}>Hesab çıxarışı — Excel</ExportLink>}>{p.name}</PageTitle>
+          <PageTitle sub={[p.phone, p.address].filter(Boolean).join(" · ") || k.single} action={<><ExportLink href={`${pdfHref}&download=1`}>PDF</ExportLink><ExportLink href={`/${slug}/export/statement?kind=${kind}&id=${id}`}>Excel</ExportLink></>}>{p.name}</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           {tel && <a href={tel} className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">📞 Zəng et</a>}
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700">WhatsApp xatırlatma</a>}
+          <SharePdfButton href={pdfHref} fileName={pdfName} text={kind === "customer" && outstanding > 0 ? `${ctx.org.name}: hesab çıxarışınız. Ödənilməli məbləğ: ${money(outstanding)}.` : `${ctx.org.name}: hesab çıxarışı.`} />
         </div>
       </div>
 

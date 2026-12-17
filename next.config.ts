@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // pdfkit reads its font data from disk at runtime: load it from node_modules, not the bundle.
+  serverExternalPackages: ["pdfkit"],
+  // Fonts embedded in PDF statements (Azerbaijani letters need a real TTF).
+  outputFileTracingIncludes: {
+    "/\\[orgSlug\\]/export/statement-pdf": ["./assets/fonts/**/*"],
+  },
   async headers() {
     return [
       {
