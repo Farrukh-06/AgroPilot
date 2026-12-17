@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 /** Header + navigation shared by the platform admin pages. */
-export function AdminShell({ email, active, sub, children }: { email: string; active: "usage" | "billing"; sub?: string; children: ReactNode }) {
+export function AdminShell({ email, active, sub, children }: { email: string; active: "usage" | "billing" | "invites"; sub?: string; children: ReactNode }) {
   const tab = (href: string, label: string, on: boolean) => (
     <a href={href} aria-current={on ? "page" : undefined}
       className={`rounded-full px-3 py-1.5 text-sm font-medium ${on ? "bg-green-700 text-white" : "text-neutral-700 hover:bg-neutral-100"}`}>{label}</a>
@@ -17,6 +17,7 @@ export function AdminShell({ email, active, sub, children }: { email: string; ac
           <nav className="flex flex-wrap items-center gap-1" aria-label="Admin">
             {tab("/admin", "İstifadə", active === "usage")}
             {tab("/admin/billing", "Abunə və ödənişlər", active === "billing")}
+            {tab("/admin/invites", "Dəvətlər", active === "invites")}
             <a href="/" className="ml-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Tətbiqə qayıt</a>
           </nav>
         </div>

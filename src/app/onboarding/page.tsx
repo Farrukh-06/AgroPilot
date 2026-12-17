@@ -18,12 +18,23 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
   const fullName = (user.user_metadata?.full_name as string | undefined) ?? "";
 
   if (state.step === "start" || step === "start") {
+    // Pilot phase: a brand-new business needs a valid invite (saved at sign-up, or typed here). Platform admins are exempt.
+    let needInvite = false;
+    if (state.step === "start") {
+      const saved = (user.user_metadata?.signup_invite as string | undefined) ?? null;
+      const [{ data: st }, { data: isAdmin }] = await Promise.all([
+        supabase.rpc("signup_status", { p_code: saved }),
+        supabase.rpc("is_platform_admin"),
+      ]);
+      const s = st as { mode: string; invite: string } | null;
+      needInvite = s?.mode !== "open" && s?.invite !== "valid" && !isAdmin;
+    }
     const initial = state.step === "details"
       ? { businessType: state.businessType, name: state.org.name, country: state.org.country, region: state.region ?? "", city: state.org.city ?? "", phone: state.org.contact_phone ?? "", currency: state.currency }
       : undefined;
     return (
       <OnboardingShell step={1} name={fullName}>
-        <BusinessStartForm initial={initial} />
+        <BusinessStartForm initial={initial} needInvite={needInvite} />
       </OnboardingShell>
     );
   }

@@ -161,4 +161,5 @@ export const ru: Dict = {
   "mov.filter_type": "Тип операции", "mov.filter_product": "Товар", "mov.filter_warehouse": "Склад", "mov.from": "С даты", "mov.to": "По дату",
   "mov.type.transfer_out": "Перемещение (расход)", "mov.type.transfer_in": "Перемещение (приход)", "mov.type.adjustment_in": "Корректировка запасов (увеличение)",
   "mov.batch": "Партия", "mov.no_results": "Нет операций, подходящих под фильтры.",
+  "err.signup_invite_required": "Сейчас регистрация только по приглашению. Введите полученный код или напишите нам в WhatsApp.", "err.signup_invite_invalid": "Код приглашения недействителен или истёк. Попросите новый в WhatsApp.", "err.signup_invite_used": "Этот код приглашения уже использован. Попросите новый в WhatsApp.",
 };

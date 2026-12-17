@@ -1,3 +1,4 @@
+import { accessRequestUrl } from "@/lib/contact";
 import { BrandMark } from "./landing-brand";
 
 const metrics = ["Gəlir", "Xərclər", "Xalis mənfəət", "Ehtiyatların dəyəri"];
@@ -29,7 +30,7 @@ export function DashboardPreview() {
             <div className="preview-panel-title"><div><strong>Biznes göstəriciləri</strong><span>Yalnız qeydə alınmış əməliyyatlar göstərilir</span></div></div>
             <div className="preview-chart"><i /><i /><i /><i /><span className="preview-chart-empty">Real məlumat daxil olduqda qrafik görünəcək.</span></div>
           </section>
-          <section className="preview-activity"><strong>Son fəaliyyət</strong><p className="empty-activity"><span className="activity-dot" /> İş məkanınızdan istifadə etdikcə fəaliyyət burada görünəcək.</p><a href="/sign-up">İş məkanınızı qurun <span aria-hidden="true">→</span></a></section>
+          <section className="preview-activity"><strong>Son fəaliyyət</strong><p className="empty-activity"><span className="activity-dot" /> İş məkanınızdan istifadə etdikcə fəaliyyət burada görünəcək.</p><a href={accessRequestUrl()} target="_blank" rel="noopener noreferrer">İş məkanınızı qurun <span aria-hidden="true">→</span></a></section>
         </div>
         <div className="preview-footnote"><span>Nümunə görünüş · real biznes məlumatları göstərilmir</span><span><i /> İş məkanı bölmələri</span></div>
       </div>

@@ -178,6 +178,7 @@ export const en = {
   "mov.filter_type": "Movement type", "mov.filter_product": "Product", "mov.filter_warehouse": "Warehouse", "mov.from": "From date", "mov.to": "To date",
   "mov.type.transfer_out": "Transfer out", "mov.type.transfer_in": "Transfer in", "mov.type.adjustment_in": "Stock adjustment (increase)",
   "mov.batch": "Batch", "mov.no_results": "No movements match your filters.",
+  "err.signup_invite_required": "Registration is by invitation for now. Enter the invite code you received, or write to us on WhatsApp.", "err.signup_invite_invalid": "This invite code is not valid or has expired. Ask us for a new one on WhatsApp.", "err.signup_invite_used": "This invite code has already been used. Ask us for a new one on WhatsApp.",
 } as const;
 
 export type Dict = Record<keyof typeof en, string>;

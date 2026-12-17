@@ -6,6 +6,7 @@ import { BUSINESS, BUSINESS_TYPES, type BusinessType, type BusinessTypeConfig, t
 import { FormMessage, SubmitButton, keepValues } from "@/components/form";
 import { LogoMark } from "@/components/icons";
 import { DetailInput } from "@/components/detail-input";
+import { accessRequestUrl } from "@/lib/contact";
 
 const input = "app-control w-full rounded-lg border px-3 py-3 text-base outline-none transition focus:ring-2 focus:ring-primary/20";
 
@@ -49,7 +50,7 @@ export function OnboardingShell({ step, name, children }: { step: 1 | 2; name: s
 
 type StartValues = { businessType: BusinessType; name: string; country: string; region: string; city: string; phone: string; currency: string };
 
-export function BusinessStartForm({ initial }: { initial?: StartValues }) {
+export function BusinessStartForm({ initial, needInvite = false }: { initial?: StartValues; needInvite?: boolean }) {
   const [state, action, pending] = useActionState(startOnboarding, undefined);
   const [type, setType] = useState<BusinessType | "">(initial?.businessType ?? "");
   return (
@@ -98,6 +99,17 @@ export function BusinessStartForm({ initial }: { initial?: StartValues }) {
           </Label>
         </div>
       </section>
+
+      {needInvite && (
+        <section className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4" data-testid="onboarding-invite">
+          <Label text="Dəvət kodu" required>
+            <input name="invite" required maxLength={40} autoComplete="off" placeholder="Məs.: 9026f50d6b41" className={`${input} font-mono`} />
+          </Label>
+          <p className="text-xs text-amber-800">
+            Hazırda qeydiyyat dəvətlədir. Kodunuz yoxdursa, <a href={accessRequestUrl()} target="_blank" rel="noopener noreferrer" className="font-medium underline">WhatsApp-da yazın (077 567 60 70)</a>.
+          </p>
+        </section>
+      )}
 
       <FormMessage state={state} />
       <div className="flex justify-end"><SubmitButton pending={pending}>Davam et →</SubmitButton></div>

@@ -82,11 +82,21 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   if (!parsed.success) return { error: first(parsed.error) };
   const supabase = await createClient();
   const next = safeNext(formData.get("next"));
+  // Pilot phase: a new business needs an invite code (people joining an existing business via /invite/… do not).
+  // The code is kept on the user so onboarding can claim it after e-mail confirmation; start_onboarding enforces it.
+  const invite = String(formData.get("invite") ?? "").replace(/[^A-Za-z0-9]/g, "").toLowerCase().slice(0, 40);
+  if (!next?.startsWith("/invite/")) {
+    const { data: st } = await supabase.rpc("signup_status", { p_code: invite || null });
+    const s = st as { mode: string; invite: string } | null;
+    if (s?.mode !== "open" && s?.invite !== "valid") {
+      return { error: !invite ? "err.signup_invite_required" : s?.invite === "used" ? "err.signup_invite_used" : "err.signup_invite_invalid" };
+    }
+  }
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName },
+      data: invite ? { full_name: parsed.data.fullName, signup_invite: invite } : { full_name: parsed.data.fullName },
       emailRedirectTo: `${await siteUrl()}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     },
   });
@@ -160,6 +170,7 @@ export async function startOnboarding(_: FormState, formData: FormData): Promise
     p_phone: v.phone || null,
     p_currency: v.currency.toUpperCase(),
     p_locale: "az",
+    p_invite: String(formData.get("invite") ?? "").trim() || null,
   });
   if (error) return { error: mapDbError(error) };
   await supabase.from("profiles").update({ locale: "az" }).eq("id", user.id);

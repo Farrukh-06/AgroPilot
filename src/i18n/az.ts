@@ -161,4 +161,5 @@ export const az: Dict = {
   "mov.filter_type": "Hərəkətin növü", "mov.filter_product": "Məhsul", "mov.filter_warehouse": "Anbar", "mov.from": "Başlanğıc tarix", "mov.to": "Son tarix",
   "mov.type.transfer_out": "Köçürmə (çıxış)", "mov.type.transfer_in": "Köçürmə (giriş)", "mov.type.adjustment_in": "Ehtiyat düzəlişi (artım)",
   "mov.batch": "Partiya", "mov.no_results": "Filtrlərə uyğun hərəkət tapılmadı.",
+  "err.signup_invite_required": "Hazırda qeydiyyat dəvətlədir. Aldığınız dəvət kodunu daxil edin və ya bizə WhatsApp-da yazın.", "err.signup_invite_invalid": "Bu dəvət kodu etibarlı deyil və ya müddəti bitib. WhatsApp-da yeni kod istəyin.", "err.signup_invite_used": "Bu dəvət kodu artıq istifadə olunub. WhatsApp-da yeni kod istəyin.",
 };

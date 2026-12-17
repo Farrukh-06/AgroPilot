@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { ArrowIcon, BrandMark, FeatureIcon } from "./landing-brand";
 import { DashboardPreview } from "./dashboard-preview";
+import { accessRequestUrl } from "@/lib/contact";
+
+/** During the pilot, "start" buttons open a WhatsApp chat with AgroPilot instead of open registration. */
+const ACCESS_URL = accessRequestUrl();
+const CONTACT_URL = accessRequestUrl("Salam! AgroPilot haqqında sualım var: ");
 
 const modules = [
   { id: "inventory", icon: "inventory" as const, title: "Ehtiyatların idarə edilməsi", text: "Nəyə sahib olduğunuzu, harada saxlandığını və ehtiyatın zamanla necə dəyişdiyini izləyin." },
@@ -29,7 +34,7 @@ function LandingHeader() {
         </nav>
         <div className="header-actions">
           <Link className="nav-sign-in" href="/sign-in">Daxil ol</Link>
-          <Link className="button button-primary button-nav" href="/sign-up">Başlayın <ArrowIcon /></Link>
+          <a className="button button-primary button-nav" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Başlayın <ArrowIcon /></a>
         </div>
         <details className="mobile-menu">
           <summary aria-label="Naviqasiya menyusunu aç"><span /><span /></summary>
@@ -56,7 +61,7 @@ export default function LandingPage() {
           <h1 id="hero-title">Hər mövsümün <em>aydın mənzərəsi.</em></h1>
           <p className="hero-description">Ehtiyatlar, anbarlar, əməliyyatlar və maliyyə göstəriciləri üçün vahid iş məkanı ilə aqrar biznesinizi idarə edin.</p>
           <div className="hero-actions">
-            <Link className="button button-primary" href="/sign-up">İş məkanınızı yaradın <ArrowIcon /></Link>
+            <a className="button button-primary" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">İş məkanınızı yaradın <ArrowIcon /></a>
             <a className="button button-secondary" href="#platform">Platforma ilə tanış olun <span aria-hidden="true">↓</span></a>
           </div>
           <div className="hero-assurance"><span className="assurance-mark" aria-hidden="true">✓</span><span>Aqrar biznesin gündəlik reallıqları üçün hazırlanıb</span></div>
@@ -94,7 +99,7 @@ export default function LandingPage() {
             <li><span aria-hidden="true">✓</span> Anbarları və əməliyyatları qaydaya salın</li>
             <li><span aria-hidden="true">✓</span> Gəlir, xərc və nəticələri nəzərdən keçirin</li>
           </ul>
-          <Link className="text-link" href="/sign-up">AgroPilot ilə tanış olun <ArrowIcon /></Link>
+          <a className="text-link" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">AgroPilot ilə tanış olun <ArrowIcon /></a>
         </div>
         <div className="operations-preview" aria-label="Ehtiyat və maliyyə görünüşlərinin nümunəsi">
           <div className="inventory-window">
@@ -114,7 +119,7 @@ export default function LandingPage() {
 
       <section className="insight-band" aria-labelledby="insights-title">
         <div className="site-wrap insight-inner">
-          <div className="insight-copy"><span className="eyebrow eyebrow-light">BİZNES İCMALI</span><h2>Qeydlərinizi daha faydalı biznes mənzərəsinə çevirin.</h2><p>Fəaliyyəti zaman üzrə izləyin, vacib göstəriciləri bir araya gətirin və qərarlarınızı təxminə deyil, real məlumata əsaslandırın.</p><Link className="button button-light" href="/sign-up">Biznesinizi aydın görün <ArrowIcon /></Link></div>
+          <div className="insight-copy"><span className="eyebrow eyebrow-light">BİZNES İCMALI</span><h2>Qeydlərinizi daha faydalı biznes mənzərəsinə çevirin.</h2><p>Fəaliyyəti zaman üzrə izləyin, vacib göstəriciləri bir araya gətirin və qərarlarınızı təxminə deyil, real məlumata əsaslandırın.</p><a className="button button-light" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Biznesinizi aydın görün <ArrowIcon /></a></div>
           <div className="insight-visual" aria-label="Hesabat görünüşünün nümunəsi">
             <div className="insight-report-head"><span><b>Fəaliyyət göstəriciləri</b><small>Hesabatlar və təhlil</small></span><span className="report-period">Aylıq <b>⌄</b></span></div>
             <div className="insight-chart-empty">Burada yalnız iş məkanınızda qeydə alınmış gəlir və xərclər göstərilir. Məlumat yoxdursa, qrafik də boş qalır.</div>
@@ -132,19 +137,19 @@ export default function LandingPage() {
       <section className="pricing-section" id="pricing" aria-labelledby="pricing-title">
         <div className="site-wrap pricing-inner">
           <div className="pricing-copy"><span className="eyebrow">QİYMƏTLƏR</span><h2>İşinizin miqyasına uyğun seçim.</h2><p>Aqrar bizneslərin ehtiyaclarına uyğun planlar hazırlayırıq. Qiymət və plan məlumatları hələ dərc edilməyib.</p></div>
-          <div className="pricing-card"><div><span className="pricing-card-label">AGROPILOT PLANLARI</span><h3>Sizə uyğun həlli birlikdə tapaq.</h3><p>Fəaliyyətiniz, iş prosesləriniz və ehtiyac duyduğunuz alətlər barədə komandamızla danışın.</p></div><a className="button button-primary" href="mailto:hello@agropilot.app">Qiymətlər barədə soruşun <ArrowIcon /></a></div>
+          <div className="pricing-card"><div><span className="pricing-card-label">AGROPILOT PLANLARI</span><h3>Sizə uyğun həlli birlikdə tapaq.</h3><p>Fəaliyyətiniz, iş prosesləriniz və ehtiyac duyduğunuz alətlər barədə komandamızla danışın.</p></div><a className="button button-primary" href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Qiymətlər barədə soruşun <ArrowIcon /></a></div>
         </div>
       </section>
 
       <section className="faq-section site-wrap" id="faq" aria-labelledby="faq-title">
-        <div className="faq-heading"><span className="eyebrow">TEZ-TEZ VERİLƏN SUALLAR</span><h2>Suallarınıza aydın cavablar.</h2><p>Əlavə məlumat lazımdır? <a href="mailto:hello@agropilot.app">Komandamızla əlaqə saxlayın.</a></p></div>
+        <div className="faq-heading"><span className="eyebrow">TEZ-TEZ VERİLƏN SUALLAR</span><h2>Suallarınıza aydın cavablar.</h2><p>Əlavə məlumat lazımdır? <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Komandamızla əlaqə saxlayın.</a></p></div>
         <div className="faq-list">{faqs.map((faq) => <details key={faq.q}><summary>{faq.q}<span aria-hidden="true">+</span></summary><p>{faq.a}</p></details>)}</div>
       </section>
 
-      <section className="closing-section site-wrap"><div><span className="eyebrow eyebrow-light">BİZNESİNİZƏ AYDIN BAXIŞ</span><h2>İrəliyə daha aydın baxış üçün imkan yaradın.</h2><p>Aqrar biznesinizi praktik və vahid iş məkanında idarə edin.</p></div><Link className="button button-light" href="/sign-up">AgroPilot-a başlayın <ArrowIcon /></Link></section>
+      <section className="closing-section site-wrap"><div><span className="eyebrow eyebrow-light">BİZNESİNİZƏ AYDIN BAXIŞ</span><h2>İrəliyə daha aydın baxış üçün imkan yaradın.</h2><p>Aqrar biznesinizi praktik və vahid iş məkanında idarə edin.</p></div><a className="button button-light" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">AgroPilot-a başlayın <ArrowIcon /></a></section>
 
       <footer className="landing-footer">
-        <div className="site-wrap footer-main"><div className="footer-brand"><BrandMark /><p>Aqrar biznesin idarə edilməsində aydın və sadə yanaşma.</p></div><nav aria-label="Altbilgi naviqasiyası"><a href="#platform">Platforma</a><a href="#operations">Əməliyyatlar</a><a href="#pricing">Qiymətlər</a><a href="#faq">Suallar</a><a href="mailto:hello@agropilot.app">Əlaqə</a></nav><div className="footer-auth"><Link href="/sign-in">Daxil ol</Link><Link href="/sign-up">Hesab yaradın</Link></div></div>
+        <div className="site-wrap footer-main"><div className="footer-brand"><BrandMark /><p>Aqrar biznesin idarə edilməsində aydın və sadə yanaşma.</p></div><nav aria-label="Altbilgi naviqasiyası"><a href="#platform">Platforma</a><a href="#operations">Əməliyyatlar</a><a href="#pricing">Qiymətlər</a><a href="#faq">Suallar</a><a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Əlaqə</a></nav><div className="footer-auth"><Link href="/sign-in">Daxil ol</Link><a href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Qoşulmaq istəyirəm</a></div></div>
         <div className="site-wrap footer-bottom"><span>© {new Date().getFullYear()} AgroPilot</span><span>Aqrar biznesin idarəetmə platforması</span></div>
       </footer>
     </main>

@@ -48,7 +48,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 
 body { min-height: 100vh; margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-ui); }
 button, input, select, textarea { font: inherit; }
-a { color: inherit; }
+/* In the base layer so Tailwind colour utilities (text-white on green buttons) can override it. */
+@layer base { a { color: inherit; } }
 :focus-visible { outline: 3px solid color-mix(in srgb, var(--forest) 55%, var(--white)); outline-offset: 3px; }
 
 .landing-page { overflow-x: clip; background: var(--paper); color: var(--ink); }
