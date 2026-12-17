@@ -7,11 +7,16 @@ type Kind = "products" | "customers" | "suppliers";
 type Preview = Extract<UploadResponse, { committed: false }>;
 type Result = Extract<UploadResponse, { committed: true }>["result"];
 
+// Formatted by hand: some phone browsers lack Azerbaijani number formats ("1.250,75 ₼" everywhere).
+const group = (int: string) => int.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const money = (n: number) => {
-  try { return new Intl.NumberFormat("az-AZ", { style: "currency", currency: "AZN", maximumFractionDigits: 2 }).format(n); }
-  catch { return `${n.toFixed(2)} ₼`; }
+  const [i, d] = Math.abs(n).toFixed(2).split(".");
+  return `${n < 0 ? "−" : ""}${group(i)},${d} ₼`;
 };
-const num = (n: number) => new Intl.NumberFormat("az-AZ", { maximumFractionDigits: 3 }).format(n);
+const num = (n: number) => {
+  const [i, d] = String(Math.round(Math.abs(n) * 1000) / 1000).split(".");
+  return `${n < 0 ? "−" : ""}${group(i)}${d ? `,${d}` : ""}`;
+};
 const day = (iso: unknown) => (typeof iso === "string" && iso ? iso.split("-").reverse().join(".") : "");
 
 const COLS: Record<Kind, { key: string; label: string; fmt?: (v: unknown) => string; right?: boolean }[]> = {
