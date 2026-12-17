@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
 import { businessConfig } from "@/config/business-types";
-import { Card, Table, Td, PageTitle, Badge, StatCard } from "@/components/ui";
+import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/components/ui";
 import { SaleForm, QuickCustomerForm, PaymentForm } from "@/components/business-forms";
 import { loadOperationData, num, today, type Row } from "@/lib/inventory-data";
 import { dayOffset } from "@/lib/dates";
@@ -53,7 +53,7 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={`${ctx.org.name} · ${biz.label}`}>{t("sale.title")}</PageTitle>
+      <PageTitle action={<><ExportLink href={`/${ctx.org.slug}/export/sales?from=${today(ctx.timezone).slice(0, 4)}-01-01&to=${today(ctx.timezone)}`}>Excel (bu il)</ExportLink><ExportLink href={`/${ctx.org.slug}/reports`}>Digər dövr…</ExportLink></>} sub={`${ctx.org.name} · ${biz.label}`}>{t("sale.title")}</PageTitle>
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Bu ay satış" value={money(monthTotal)} />
         <StatCard label="Bu ay satış sayı" value={formatNumber(month.length, locale, 0)} />

@@ -5,30 +5,15 @@ import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
 import { businessConfig } from "@/config/business-types";
-import { Card, PageTitle, StatCard, Table, Td, Badge } from "@/components/ui";
+import { Card, PageTitle, StatCard, Table, Td, Badge, ExportLink } from "@/components/ui";
 import { PartyCreateForm, PartyEditForm, SettleForm, OpeningDebtForm } from "@/components/debt-forms";
 import { cleanSearch, num, type Row } from "@/lib/inventory-data";
 import { today as todayIn, addDays } from "@/lib/dates";
 import { whatsappReminder, telLink } from "@/lib/contact-links";
+import { PARTY as K, loadPartyLedger, type PartyKind as Kind } from "@/lib/debts";
 
-type Kind = "customer" | "supplier";
 
-const K = {
-  customer: {
-    module: "customers", view: "customer_balances", docs: "sale_balances", docFk: "customer_id", docDate: "sale_date",
-    title: "Müştərilər və borclar", single: "Müştəri", owes: "Müştəri borcu", total: "Sizə olan borc (alacaq)",
-    debtors: "Borclu müştərilər", payKind: "customer_receipt", payTitle: "Ödəniş qəbul et", docLabel: "Satış",
-    payLabel: "Ödəniş alındı", paidThisMonth: "Bu ay alınan ödənişlər", writePerm: ["sales.write", "finance.write"], openingPerm: "sales.write",
-    emptyDebt: "Borclu müştəri yoxdur 🎉", emptyAll: "Hələ müştəri əlavə edilməyib.", readPerm: "sales.read",
-  },
-  supplier: {
-    module: "suppliers", view: "supplier_balances", docs: "purchase_balances", docFk: "supplier_id", docDate: "purchase_date",
-    title: "Təchizatçılar və borclar", single: "Təchizatçı", owes: "Sizin borcunuz", total: "Təchizatçılara borcunuz",
-    debtors: "Borclu olduğunuz təchizatçılar", payKind: "supplier_payment", payTitle: "Ödəniş et", docLabel: "Alış",
-    payLabel: "Ödəniş edildi", paidThisMonth: "Bu ay edilən ödənişlər", writePerm: ["finance.write"], openingPerm: "purchases.write",
-    emptyDebt: "Heç kimə borcunuz yoxdur 🎉", emptyAll: "Hələ təchizatçı əlavə edilməyib.", readPerm: "purchases.read",
-  },
-} as const;
+
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
@@ -65,7 +50,7 @@ export async function PartyList({ kind, slug, show = "debt", q = "" }: { kind: K
   const tabs: [string, string][] = [["debt", "Borclular"], ["overdue", "Vaxtı keçənlər"], ["all", "Hamısı"]];
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={`${ctx.org.name} · ${biz.label}`}>{k.title}</PageTitle>
+      <PageTitle sub={`${ctx.org.name} · ${biz.label}`} action={<ExportLink href={`/${slug}/export/${kind === "customer" ? "customers" : "suppliers"}`}>Borc siyahısı — Excel</ExportLink>}>{k.title}</PageTitle>
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label={k.total} value={money(totalDebt)} tone={totalDebt > 0 ? "warn" : undefined} />
@@ -139,31 +124,9 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
   if (!party) notFound();
   const p = party as Row;
 
-  const fkHint = kind === "customer" ? "sales!payments_organization_id_sale_id_fkey!inner(customer_id)" : "purchases!payments_organization_id_purchase_id_fkey!inner(supplier_id)";
-  const [docsR, payR] = await Promise.all([
-    s.from(k.docs).select(`id,${k.docDate},due_date,total_amount,paid_amount,outstanding_amount,is_opening`).eq(k.docFk, id).order(k.docDate, { ascending: false }).limit(300),
-    s.from("payments").select(`id,amount,paid_on,method,notes,created_at,${fkHint}`).eq(kind === "customer" ? "sales.customer_id" : "purchases.supplier_id", id).order("paid_on", { ascending: false }).limit(300),
-  ]);
-  const docs = (docsR.data ?? []) as Row[];
-  // One lump-sum payment is stored as one row per settled document (same transaction time):
-  // merge those back so the statement shows the amount the person actually paid.
-  const pays = Object.values(((payR.data ?? []) as Row[]).reduce<Record<string, Row>>((acc, x) => {
-    const key = `${x.created_at}|${x.paid_on}|${x.method}|${x.notes ?? ""}`;
-    acc[key] = acc[key] ? { ...acc[key], amount: num(acc[key].amount) + num(x.amount) } : { ...x };
-    return acc;
-  }, {}));
+  const { docs, entries } = await loadPartyLedger(s, kind, id, num(p.outstanding_amount));
   const open = docs.filter((d) => num(d.outstanding_amount) > 0).sort((a, b) => String(a.due_date ?? a[k.docDate]).localeCompare(String(b.due_date ?? b[k.docDate])));
-
-  // Account statement: debts (+) and payments (−), oldest first, with running balance; shown newest first.
-  type Entry = { date: string; label: string; debit: number; credit: number; sort: string; balance?: number };
-  const entries: Entry[] = [
-    ...docs.map((d) => ({ date: d[k.docDate] as string, label: d.is_opening ? "Əvvəlki borc" : k.docLabel, debit: num(d.total_amount), credit: 0, sort: `${d[k.docDate]}-0` })),
-    ...pays.map((x) => ({ date: x.paid_on as string, label: `${k.payLabel}${x.method === "bank" ? " (bank)" : x.method === "cash" ? " (nağd)" : ""}${x.notes ? ` · ${x.notes}` : ""}`, debit: 0, credit: num(x.amount), sort: `${x.paid_on}-1-${x.created_at}` })),
-  ].sort((a, b) => a.sort.localeCompare(b.sort));
-  // Walk back from today's true balance so the column stays right even when older history is cut off.
-  let bal = num(p.outstanding_amount);
-  for (let i = entries.length - 1; i >= 0; i--) { entries[i].balance = bal; bal -= entries[i].debit - entries[i].credit; }
-  const statement = entries.reverse().slice(0, 100);
+  const statement = [...entries].reverse().slice(0, 100);
 
   const outstanding = num(p.outstanding_amount);
   const wa = kind === "customer" && outstanding > 0
@@ -177,7 +140,7 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <Link href={`/${slug}/${k.module}`} className="text-sm font-medium text-green-700 hover:underline">← {k.title}</Link>
-          <PageTitle sub={[p.phone, p.address].filter(Boolean).join(" · ") || k.single}>{p.name}</PageTitle>
+          <PageTitle sub={[p.phone, p.address].filter(Boolean).join(" · ") || k.single} action={<ExportLink href={`/${slug}/export/statement?kind=${kind}&id=${id}`}>Hesab çıxarışı — Excel</ExportLink>}>{p.name}</PageTitle>
         </div>
         <div className="flex flex-wrap gap-2">
           {tel && <a href={tel} className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">📞 Zəng et</a>}

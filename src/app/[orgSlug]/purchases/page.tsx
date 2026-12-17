@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
 import { businessConfig } from "@/config/business-types";
-import { Card, Table, Td, PageTitle, Badge, StatCard } from "@/components/ui";
+import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/components/ui";
 import { PurchaseForm, QuickSupplierForm, PaymentForm } from "@/components/business-forms";
 import { loadOperationData, num, today, type Row } from "@/lib/inventory-data";
 
@@ -31,7 +31,7 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={`${ctx.org.name} · ${biz.label}`}>{t("pur.title")}</PageTitle>
+      <PageTitle action={<><ExportLink href={`/${ctx.org.slug}/export/purchases?from=${today(ctx.timezone).slice(0, 4)}-01-01&to=${today(ctx.timezone)}`}>Excel (bu il)</ExportLink><ExportLink href={`/${ctx.org.slug}/reports`}>Digər dövr…</ExportLink></>} sub={`${ctx.org.name} · ${biz.label}`}>{t("pur.title")}</PageTitle>
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Bu ay satınalma" value={money(month.reduce((a, p) => a + num(p.total_amount), 0))} />
         <StatCard label="Təchizatçı borcu" value={money(debt)} tone={debt > 0 ? "warn" : undefined} />

@@ -4,9 +4,10 @@ import { getOrgContext } from "@/lib/org-context";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber, formatDate } from "@/i18n";
-import { Card, Badge, Table, Td, PageTitle, Field, Select } from "@/components/ui";
+import { Card, Badge, Table, Td, PageTitle, ExportLink, Field, Select } from "@/components/ui";
 import Pagination from "@/components/pagination";
 import { num, type Row } from "@/lib/inventory-data";
+import { today } from "@/lib/dates";
 
 const PAGE = 25;
 const TYPES = ["opening", "purchase_receipt", "consumption", "sale", "write_off", "transfer_out", "transfer_in", "adjustment_in"];
@@ -53,7 +54,7 @@ export default async function MovementsPage({ params, searchParams }: { params: 
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={ctx.org.name}>{t("mov.title")}</PageTitle>
+      <PageTitle action={<><ExportLink href={`/${ctx.org.slug}/export/movements?from=${today(ctx.timezone).slice(0, 4)}-01-01&to=${today(ctx.timezone)}`}>Excel (bu il)</ExportLink><ExportLink href={`/${ctx.org.slug}/reports`}>Digər dövr…</ExportLink></>} sub={ctx.org.name}>{t("mov.title")}</PageTitle>
       <Card>
         <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end">
           <Select label={t("mov.filter_type")} name="type" defaultValue={f.type} options={TYPES.map((v) => ({ value: v, label: t(`mov.type.${v}`) }))} placeholder={t("common.all")} />

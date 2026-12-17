@@ -40,7 +40,7 @@ export const MODULES: AppModule[] = [
   m("income", "finance.read", "finance", false),
   m("expenses", "finance.read", "finance", true, true),
   m("payments", "finance.read", "finance", false),
-  m("reports", "reports.read", "finance", false),
+  m("reports", null, "finance", true),
   m("settings", null, "system", true),
 ];
 

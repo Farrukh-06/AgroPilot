@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, INTL_LOCALE } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
 import { businessConfig } from "@/config/business-types";
-import { Card, Table, Td, PageTitle, Badge, StatCard } from "@/components/ui";
+import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/components/ui";
 import { Donut, PALETTE } from "@/components/charts";
 import { ExpenseForm } from "@/components/business-forms";
 import { num, today, type Row } from "@/lib/inventory-data";
@@ -43,7 +43,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={`${ctx.org.name} · ${biz.label}`}>{t("exp.title")}</PageTitle>
+      <PageTitle action={<><ExportLink href={`/${ctx.org.slug}/export/expenses?from=${today(ctx.timezone).slice(0, 4)}-01-01&to=${today(ctx.timezone)}`}>Excel (bu il)</ExportLink><ExportLink href={`/${ctx.org.slug}/reports`}>Digər dövr…</ExportLink></>} sub={`${ctx.org.name} · ${biz.label}`}>{t("exp.title")}</PageTitle>
       <section className="grid gap-4 sm:grid-cols-3">
         <StatCard label="Bu ay xərclər" value={money(monthTotal)} />
         <StatCard label={`İl üzrə (${todayIso.slice(0, 4)})`} value={money(yearTotal)} />

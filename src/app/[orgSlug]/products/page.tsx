@@ -4,7 +4,7 @@ import { getOrgContext } from "@/lib/org-context";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber } from "@/i18n";
-import { Card, Badge, Table, Td, PageTitle, Field, Select } from "@/components/ui";
+import { Card, Badge, Table, Td, PageTitle, ExportLink, Field, Select } from "@/components/ui";
 import { ActionForm } from "@/components/form";
 import Pagination from "@/components/pagination";
 import { cleanSearch, num, type Row } from "@/lib/inventory-data";
@@ -51,7 +51,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={`${ctx.org.name} · ${biz.label}`}>{biz.labels?.products ?? t("prod.title")}</PageTitle>
+      <PageTitle action={<ExportLink href={`/${ctx.org.slug}/export/stock`}>Anbar qalığı — Excel</ExportLink>} sub={`${ctx.org.name} · ${biz.label}`}>{biz.labels?.products ?? t("prod.title")}</PageTitle>
 
       <Card>
         <form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto] lg:items-end">

@@ -54,12 +54,28 @@ export function Card({ title, children, help }: { title?: string; help?: string;
   );
 }
 
-export function PageTitle({ children, sub }: { children: ReactNode; sub?: string }) {
+export function PageTitle({ children, sub, action }: { children: ReactNode; sub?: string; action?: ReactNode }) {
   return (
-    <div>
-      <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>
-      {sub && <p className="mt-1 text-sm text-neutral-500">{sub}</p>}
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight">{children}</h1>
+        {sub && <p className="mt-1 text-sm text-neutral-500">{sub}</p>}
+      </div>
+      {action && <div className="flex flex-wrap gap-2">{action}</div>}
     </div>
+  );
+}
+
+/** Download link for an Excel export (a plain <a>: route handlers are not client-side navigations). */
+export function ExportLink({ href, children = "Excel-ə yüklə", title }: { href: string; children?: ReactNode; title?: string }) {
+  return (
+    <a href={href} download title={title}
+      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-green-700/30 bg-white px-3 py-2 text-sm font-medium text-green-800 hover:bg-green-50">
+      <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      </svg>
+      {children}
+    </a>
   );
 }
 
