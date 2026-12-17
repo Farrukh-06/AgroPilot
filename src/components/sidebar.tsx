@@ -9,7 +9,7 @@ import { Icon, LogoMark } from "./icons";
 type Item = { key: string; labelKey: string; label?: string; href: string; built: boolean; group: string };
 const GROUPS = ["main", "inventory", "trade", "finance", "system"] as const;
 
-export default function Sidebar(props: { orgName: string; businessLabel?: string; roleName: string; email: string; items: Item[] }) {
+export default function Sidebar(props: { orgName: string; businessLabel?: string; roleName: string; email: string; items: Item[]; isAdmin?: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -60,6 +60,11 @@ export default function Sidebar(props: { orgName: string; businessLabel?: string
           <p className="app-profile-meta text-xs">{props.roleName}</p>
         </div>
       </div>
+      {props.isAdmin && (
+        <a href="/admin" className="app-sidebar-action flex min-h-11 items-center gap-2 text-sm font-semibold hover:underline">
+          <Icon name="reports" className="h-4 w-4" /> Admin panel
+        </a>
+      )}
       <form action={signOut}>
         <button className="app-sidebar-action min-h-11 text-sm hover:underline">{t("common.sign_out")}</button>
       </form>
