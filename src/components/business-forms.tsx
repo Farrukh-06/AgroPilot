@@ -3,8 +3,9 @@ import { useMemo, useState } from "react";
 import { ActionForm } from "@/components/form";
 import { Field, Select, TextArea } from "@/components/ui";
 import { useI18n } from "@/i18n/client";
+import { INCOME_CATEGORIES } from "@/lib/income";
 import {
-  openingStock, stockOut, createPurchase, createSale, recordPayment, transferStock, adjustIn, createSupplier, createCustomer, createCostCenter, createExpense,
+  openingStock, stockOut, createPurchase, createSale, recordPayment, transferStock, adjustIn, createSupplier, createCustomer, createCostCenter, createExpense, createIncome,
 } from "@/app/business-actions";
 
 export type Opt = { value: string; label: string };
@@ -300,6 +301,21 @@ export function ExpenseForm({ slug, today, costCenters, costCenterLabel }: { slu
         <Field label={t("common.amount")} name="amount" type="number" step="0.01" min="0" required />
         <Field label={t("common.date")} name="date" type="date" required defaultValue={today} />
         {costCenters.length > 0 && <Select label={costCenterLabel} name="costCenterId" options={costCenters} placeholder="—" />}
+      </div>
+      <TextArea label={t("common.description")} name="description" />
+    </ActionForm>
+  );
+}
+
+export function IncomeForm({ slug, today }: { slug: string; today: string }) {
+  const { t } = useI18n();
+  return (
+    <ActionForm action={createIncome} submitLabel={t("common.save")}>
+      <Hidden slug={slug} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select label={t("exp.category")} name="category" required options={INCOME_CATEGORIES.map((c) => ({ value: c, label: t(`inccat.${c}`) }))} />
+        <Field label={t("common.amount")} name="amount" type="number" step="0.01" min="0" required />
+        <Field label={t("common.date")} name="date" type="date" required defaultValue={today} />
       </div>
       <TextArea label={t("common.description")} name="description" />
     </ActionForm>

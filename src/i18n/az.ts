@@ -89,6 +89,7 @@ export const az: Dict = {
   "contact.total_purchases": "Cəmi satınalmalar", "contact.total_sales": "Cəmi satışlar", "contact.notes": "Qeydlər",
   "inc.title": "Gəlirlər", "inc.new": "Digər gəlirin qeydi", "inc.source": "Mənbə", "inc.source.sale": "Satış",
   "inc.source.manual": "Digər gəlir", "inc.help": "Satış gəliri satışlardan avtomatik yaranır. Burada yalnız digər gəlirləri əlavə edin.",
+  "inccat.sales": "Satış", "inccat.subsidy": "Subsidiya / dövlət dəstəyi", "inccat.service": "Xidmət (texnika, iş)", "inccat.rent": "İcarədən gəlir", "inccat.other": "Digər gəlir",
   "exp.title": "Xərclər", "exp.new": "Yeni xərc", "exp.category": "Kateqoriya", "exp.source": "Mənbə",
   "exp.auto": "Avtomatik", "exp.manual": "Əl ilə", "exp.cost_center": "Xərc mərkəzi", "exp.cash": "Nağd ödənilib",
   "exp.non_cash": "Nağdsız (ehtiyat)", "exp.help": "Sərf olunmuş resurslar burada avtomatik görünür. Ehtiyat alışını xərc kimi əlavə etməyin.",

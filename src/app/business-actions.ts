@@ -8,6 +8,7 @@ import { getOrgContext } from "@/lib/org-context";
 import { mapDbError } from "@/lib/db-errors";
 import type { FormState } from "./actions";
 import { businessConfig, STAGE_VALUES } from "@/config/business-types";
+import { INCOME_CATEGORIES } from "@/lib/income";
 
 // Every message below is a dictionary key; the UI translates it.
 const first = (e: z.ZodError) => e.issues[0]?.message ?? "err.generic";
@@ -203,8 +204,16 @@ export async function createExpense(_: FormState, fd: FormData) {
     }));
 }
 export async function createIncome(_: FormState, fd: FormData) {
-  return act(fd, base.extend({ amount: posNum, date, description: optText(500) }), "finance.write", (d, c, s) =>
-    s.from("incomes").insert({ organization_id: c.org.id, amount: d.amount, income_date: d.date, description: d.description ?? null }));
+  return act(fd, base.extend({ category: z.enum(INCOME_CATEGORIES, "err.required"), amount: posNum, date, description: optText(500) }), "finance.write", (d, c, s) =>
+    s.from("incomes").insert({ organization_id: c.org.id, category: d.category, amount: d.amount, income_date: d.date, description: d.description ?? null }));
+}
+export async function deleteIncome(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required") }), "finance.write", async (d, c, s) => {
+    // RLS only lets manual income be deleted; sale income goes away with its sale.
+    const { data, error } = await s.from("incomes").delete().eq("id", d.id).eq("organization_id", c.org.id).eq("source_type", "manual").select("id");
+    if (error) return { error };
+    return { error: data?.length ? null : { message: "err.not_allowed" } };
+  });
 }
 
 function parseItems<T extends z.ZodType>(schema: T) {

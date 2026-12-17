@@ -4,11 +4,12 @@ import { num, type Row } from "@/lib/inventory-data";
 import { today as todayIn, addDays } from "@/lib/dates";
 import { PARTY, loadPartyLedger, type PartyKind } from "@/lib/debts";
 import type { Column, Sheet } from "@/lib/xlsx";
+import { loadPayments } from "@/lib/payments";
 
 type Supa = Awaited<ReturnType<typeof createClient>>;
 type T = (key: string, vars?: Record<string, string | number>) => string;
 
-export type ExportKey = "pnl" | "sales" | "purchases" | "expenses" | "stock" | "movements" | "customers" | "suppliers" | "statement";
+export type ExportKey = "pnl" | "sales" | "purchases" | "expenses" | "incomes" | "payments" | "stock" | "movements" | "customers" | "suppliers" | "statement";
 export type ExportParams = { from: string; to: string; id?: string; kind?: PartyKind };
 type Env = { s: Supa; ctx: OrgContext; t: T; p: ExportParams; today: string };
 
@@ -68,7 +69,7 @@ async function lookups(s: Supa, which: ("customers" | "suppliers" | "products" |
 /* ------------------------------------------------------------------ */
 const pnl: ExportDef = {
   key: "pnl", title: "Aylıq maliyyə hesabatı", module: "reports", permission: "reports.read", ranged: true, file: "maliyye-hesabati",
-  description: "Ay-ay gəlir, maya dəyəri, xərclər, mənfəət, marja, pul axını və borc qalıqları; xərclər kateqoriyalar üzrə.",
+  description: "Ay-ay gəlir (satış və digər), maya dəyəri, xərclər, mənfəət, marja, pul axını və borc qalıqları; xərclər kateqoriyalar üzrə.",
   async build(e) {
     const months: string[] = [];
     for (let d = e.p.from.slice(0, 8) + "01"; d <= e.p.to && months.length < 36; ) {
@@ -82,21 +83,22 @@ const pnl: ExportDef = {
     const monthLabel = (iso: string) => new Intl.DateTimeFormat("az", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso + "T00:00:00Z"));
     const data = reps.map((r, i) => ({ month: months[i], r: (r.data ?? {}) as Row }));
     const rows = data.map(({ month, r }) => ({
-      month: monthLabel(month), revenue: num(r.revenue), cogs: num(r.cogs), gross: num(r.gross_profit), expenses: num(r.expenses_total),
-      net: num(r.net_operating_profit), margin: num(r.revenue) ? num(r.net_operating_profit) / num(r.revenue) : null,
-      other: num(r.other_income), cin: num(r.cash_inflows), cout: num(r.cash_outflows), ncash: num(r.net_cash),
+      month: monthLabel(month), revenue: num(r.revenue), other: num(r.other_income), income: num(r.revenue) + num(r.other_income),
+      cogs: num(r.cogs), gross: num(r.gross_profit), expenses: num(r.expenses_total), net: num(r.net_operating_profit),
+      margin: num(r.revenue) + num(r.other_income) ? num(r.net_operating_profit) / (num(r.revenue) + num(r.other_income)) : null, cin: num(r.cash_inflows), cout: num(r.cash_outflows), ncash: num(r.net_cash),
       inv: num(r.closing_inventory_value), recv: num(r.customer_receivable_outstanding), debt: num(r.supplier_debt_outstanding),
     }));
     const tot = (k: keyof (typeof rows)[number]) => rows.reduce((a, x) => a + (Number(x[k]) || 0), 0);
     const cols: Column[] = [
       { header: "Ay", key: "month", width: 16 },
       { header: cur(e, "Gəlir (satış)"), key: "revenue", type: "money", total: true },
+      { header: cur(e, "Digər gəlir"), key: "other", type: "money", total: true },
+      { header: cur(e, "Ümumi gəlir"), key: "income", type: "money", total: true },
       { header: cur(e, "Satılmış malın maya dəyəri"), key: "cogs", type: "money", total: true },
       { header: cur(e, "Ümumi mənfəət"), key: "gross", type: "money", total: true },
       { header: cur(e, "Xərclər"), key: "expenses", type: "money", total: true },
       { header: cur(e, "Xalis mənfəət"), key: "net", type: "money", total: true },
       { header: "Xalis marja", key: "margin", type: "pct", width: 12 },
-      { header: cur(e, "Digər gəlir"), key: "other", type: "money", total: true },
       { header: cur(e, "Pul daxil oldu"), key: "cin", type: "money", total: true },
       { header: cur(e, "Pul çıxdı"), key: "cout", type: "money", total: true },
       { header: cur(e, "Xalis pul axını"), key: "ncash", type: "money", total: true },
@@ -113,9 +115,10 @@ const pnl: ExportDef = {
       return row;
     }).sort((a, b) => b.total - a.total);
     const summary = [
-      { k: "Gəlir (satış)", v: tot("revenue") }, { k: "Satılmış malın maya dəyəri", v: tot("cogs") }, { k: "Ümumi mənfəət", v: tot("gross") },
+      { k: "Gəlir (satış)", v: tot("revenue") }, { k: "Digər gəlir (subsidiya, xidmət, icarə…)", v: tot("other") }, { k: "Ümumi gəlir", v: tot("income") },
+      { k: "Satılmış malın maya dəyəri", v: tot("cogs") }, { k: "Ümumi mənfəət", v: tot("gross") },
       { k: "Xərclər", v: tot("expenses") }, { k: "Xalis mənfəət", v: tot("net") },
-      { k: "Xalis marja", v: tot("revenue") ? `${(tot("net") / tot("revenue") * 100).toFixed(1)}%` : "—" },
+      { k: "Xalis marja", v: tot("income") ? `${(tot("net") / tot("income") * 100).toFixed(1)}%` : "—" },
       { k: "Xalis pul axını", v: tot("ncash") },
       { k: "Ehtiyat dəyəri (dövrün sonu)", v: rows.at(-1)?.inv ?? 0 },
       { k: "Müştəri borcları (dövrün sonu)", v: rows.at(-1)?.recv ?? 0 }, { k: "Təchizatçı borcları (dövrün sonu)", v: rows.at(-1)?.debt ?? 0 },
@@ -460,7 +463,78 @@ const statement: ExportDef = {
 
 export class NotFound extends Error {}
 
-export const EXPORTS: ExportDef[] = [pnl, sales, purchases, expenses, stock, movements, partyList("customer"), partyList("supplier"), statement];
+/* ------------------------------------------------------------------ */
+const incomes: ExportDef = {
+  key: "incomes", title: "Gəlirlər", module: "income", ranged: true, file: "gelirler",
+  description: "Bütün gəlirlər: satışlardan gələn və digər gəlirlər (subsidiya, xidmət, icarə), mənbələr üzrə cəmlər.",
+  async build(e) {
+    const { s, p, t } = e;
+    const [lk, rows0] = await Promise.all([
+      lookups(s, ["customers"]),
+      all((a, b) => s.from("incomes").select("category,source_type,amount,income_date,description,sales!incomes_organization_id_sale_id_fkey(customer_id)")
+        .gte("income_date", p.from).lte("income_date", p.to).order("income_date").order("created_at").range(a, b)),
+    ]);
+    const cust = nameMap(lk.customers);
+    const rows = rows0.map((x) => {
+      const cid = (x.sales as Row | null)?.customer_id as string | undefined;
+      return {
+        date: x.income_date, cat: t(`inccat.${x.category}`), src: x.source_type === "sale" ? "Satış (avtomatik)" : "Əl ilə",
+        who: x.source_type === "sale" ? (cid ? cust.get(cid) ?? "—" : "Pərakəndə müştəri") : "", desc: x.source_type === "sale" ? "" : x.description ?? "",
+        amount: num(x.amount),
+      };
+    });
+    const total = rows.reduce((a, x) => a + x.amount, 0);
+    const byCat = new Map<string, number>();
+    rows.forEach((x) => byCat.set(x.cat, (byCat.get(x.cat) ?? 0) + x.amount));
+    return [
+      {
+        name: "Gəlirlər", title: "Gəlirlər", subtitle: head(e, [period(e.p)]), totalLabel: "Cəmi", empty: "Bu dövrdə gəlir yoxdur.", rows,
+        columns: [
+          { header: "Tarix", key: "date", type: "date", width: 12 }, { header: "Mənbə", key: "cat", width: 24 }, { header: "Müştəri", key: "who" },
+          { header: "Təsvir", key: "desc", width: 36 }, { header: cur(e, "Məbləğ"), key: "amount", type: "money", total: true }, { header: "Necə yaranıb", key: "src", width: 18 },
+        ],
+      },
+      {
+        name: "Mənbələr", title: "Mənbələr üzrə gəlir", subtitle: head(e, [period(e.p)]), totalLabel: "Cəmi", empty: "Bu dövrdə gəlir yoxdur.",
+        rows: [...byCat].sort((a, b) => b[1] - a[1]).map(([cat, v]) => ({ cat, v, share: total ? v / total : null })),
+        columns: [{ header: "Mənbə", key: "cat", width: 34 }, { header: cur(e, "Məbləğ"), key: "v", type: "money", total: true }, { header: "Pay", key: "share", type: "pct", width: 9 }],
+      },
+    ];
+  },
+};
+
+/* ------------------------------------------------------------------ */
+const payments: ExportDef = {
+  key: "payments", title: "Ödənişlər", module: "payments", ranged: true, file: "odenisler",
+  description: "Müştərilərdən alınan və təchizatçılara edilən bütün ödənişlər: tarix, kim, üsul, məbləğ; üsullar üzrə cəmlər.",
+  async build(e) {
+    const list = (await loadPayments(e.s, e.p.from, e.p.to)).reverse();
+    const rows = list.map((x) => ({
+      date: x.paidOn, dir: x.kind === "customer_receipt" ? "Daxil oldu" : "Ödənildi", who: x.partyName, method: METHOD[x.method] ?? x.method,
+      notes: x.notes ?? "", docs: x.docs,
+      inAmt: x.kind === "customer_receipt" ? x.amount : 0, outAmt: x.kind === "supplier_payment" ? x.amount : 0,
+    }));
+    const byMethod = new Map<string, { inAmt: number; outAmt: number }>();
+    rows.forEach((x) => { const c = byMethod.get(x.method) ?? { inAmt: 0, outAmt: 0 }; c.inAmt += x.inAmt; c.outAmt += x.outAmt; byMethod.set(x.method, c); });
+    return [
+      {
+        name: "Ödənişlər", title: "Ödənişlər", subtitle: head(e, [period(e.p), "Bir neçə borcu bağlayan ödəniş bir sətirdə göstərilir."]), totalLabel: "Cəmi", empty: "Bu dövrdə ödəniş yoxdur.", rows,
+        columns: [
+          { header: "Tarix", key: "date", type: "date", width: 12 }, { header: "İstiqamət", key: "dir", width: 12 }, { header: "Müştəri / təchizatçı", key: "who" },
+          { header: "Üsul", key: "method", width: 13 }, { header: cur(e, "Daxil oldu"), key: "inAmt", type: "money", total: true },
+          { header: cur(e, "Ödənildi"), key: "outAmt", type: "money", total: true }, { header: "Bağlanan sənəd", key: "docs", type: "int", width: 10 }, { header: "Qeyd", key: "notes", width: 30 },
+        ],
+      },
+      {
+        name: "Üsullar", title: "Ödəniş üsulları üzrə", subtitle: head(e, [period(e.p)]), totalLabel: "Cəmi", empty: "Bu dövrdə ödəniş yoxdur.",
+        rows: [...byMethod].map(([method, v]) => ({ method, inAmt: v.inAmt, outAmt: v.outAmt, net: r2(v.inAmt - v.outAmt) })),
+        columns: [{ header: "Üsul", key: "method", width: 20 }, { header: cur(e, "Daxil oldu"), key: "inAmt", type: "money", total: true }, { header: cur(e, "Ödənildi"), key: "outAmt", type: "money", total: true }, { header: cur(e, "Xalis"), key: "net", type: "money", total: true }],
+      },
+    ];
+  },
+};
+
+export const EXPORTS: ExportDef[] = [pnl, sales, purchases, expenses, incomes, payments, stock, movements, partyList("customer"), partyList("supplier"), statement];
 export const exportByKey = (key: string) => EXPORTS.find((x) => x.key === key);
 
 /** Module and permission needed for an export (the statement depends on the party kind). */

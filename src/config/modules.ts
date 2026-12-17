@@ -37,9 +37,9 @@ export const MODULES: AppModule[] = [
   m("sales", "sales.read", "trade", true, true),
   m("customers", "contacts.read", "trade", true),
   m("suppliers", "contacts.read", "trade", true, true),
-  m("income", "finance.read", "finance", false),
+  m("income", "finance.read", "finance", true),
   m("expenses", "finance.read", "finance", true, true),
-  m("payments", "finance.read", "finance", false),
+  m("payments", "finance.read", "finance", true),
   m("reports", null, "finance", true),
   m("settings", null, "system", true),
 ];

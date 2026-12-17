@@ -104,6 +104,7 @@ export const en = {
   // income & expenses
   "inc.title": "Income", "inc.new": "Record other income", "inc.source": "Source", "inc.source.sale": "Sale",
   "inc.source.manual": "Other income", "inc.help": "Sales revenue is created automatically from sales. Add only other income here.",
+  "inccat.sales": "Sales", "inccat.subsidy": "Subsidy / state support", "inccat.service": "Services (machinery, work)", "inccat.rent": "Rent received", "inccat.other": "Other income",
   "exp.title": "Expenses", "exp.new": "New expense", "exp.category": "Category", "exp.source": "Source",
   "exp.auto": "Automatic", "exp.manual": "Manual", "exp.cost_center": "Cost center", "exp.cash": "Cash paid",
   "exp.non_cash": "Non-cash (inventory)", "exp.help": "Consumed inputs appear here automatically. Do not add purchases of stock as expenses.",

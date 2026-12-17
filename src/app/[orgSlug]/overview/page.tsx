@@ -13,11 +13,13 @@ import { BarChart, LineChart, Donut, Sparkline, PALETTE } from "@/components/cha
 import { today, addDays, monthStart } from "@/lib/dates";
 
 type Report = {
-  revenue: number; expenses_total: number; net_operating_profit: number; closing_inventory_value: number;
+  revenue: number; other_income?: number; expenses_total: number; net_operating_profit: number; closing_inventory_value: number;
   expenses_by_category: Record<string, number>;
 };
 type Row = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
+/** Revenue shown on the dashboard: sales plus other income (subsidies, services, rent), so it matches net profit. */
+const income = (r: { revenue: number; other_income?: number }) => Number(r.revenue ?? 0) + Number(r.other_income ?? 0);
 const COLORS = { revenue: "#16a34a", expenses: "#f59e0b", profit: "#2563eb" };
 
 export default async function OverviewPage({ params }: { params: Promise<{ orgSlug: string }> }) {
@@ -69,7 +71,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
 
   const series = reportsOk
     ? {
-        revenue: reports!.map((r) => num(r.revenue)),
+        revenue: reports!.map((r) => income(r)),
         expenses: reports!.map((r) => num(r.expenses_total)),
         profit: reports!.map((r) => num(r.net_operating_profit)),
         inventory: reports!.map((r) => num(r.closing_inventory_value)),
@@ -86,7 +88,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
 
   // ---- KPI cards ----
   const kpis = [
-    series && { key: "rev", label: t("dash.revenue"), value: num(cur!.revenue), prev: num(prev!.revenue), spark: series.revenue, color: COLORS.revenue, goodWhenUp: true },
+    series && { key: "rev", label: t("dash.revenue"), value: income(cur!), prev: income(prev!), spark: series.revenue, color: COLORS.revenue, goodWhenUp: true },
     series && { key: "exp", label: t("dash.expenses"), value: num(cur!.expenses_total), prev: num(prev!.expenses_total), spark: series.expenses, color: COLORS.expenses, goodWhenUp: false },
     series && { key: "net", label: t("dash.net_profit"), value: num(cur!.net_operating_profit), prev: num(prev!.net_operating_profit), spark: series.profit, color: COLORS.profit, goodWhenUp: true },
     can("inventory.read")

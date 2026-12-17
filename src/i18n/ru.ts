@@ -89,6 +89,7 @@ export const ru: Dict = {
   "contact.total_purchases": "Всего закупок", "contact.total_sales": "Всего продаж", "contact.notes": "Заметки",
   "inc.title": "Доходы", "inc.new": "Запись прочего дохода", "inc.source": "Источник", "inc.source.sale": "Продажа",
   "inc.source.manual": "Прочий доход", "inc.help": "Выручка от продаж создаётся автоматически. Здесь добавляйте только прочие доходы.",
+  "inccat.sales": "Продажи", "inccat.subsidy": "Субсидия / господдержка", "inccat.service": "Услуги (техника, работы)", "inccat.rent": "Доход от аренды", "inccat.other": "Прочий доход",
   "exp.title": "Расходы", "exp.new": "Новый расход", "exp.category": "Категория", "exp.source": "Источник",
   "exp.auto": "Автоматически", "exp.manual": "Вручную", "exp.cost_center": "Центр затрат", "exp.cash": "Оплачено деньгами",
   "exp.non_cash": "Без движения денег (запасы)", "exp.help": "Использованные ресурсы появляются здесь автоматически. Не добавляйте закупку запасов как расход.",
