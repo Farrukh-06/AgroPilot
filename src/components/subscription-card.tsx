@@ -26,7 +26,7 @@ export async function SubscriptionCard({ orgId, orgName, timezone }: { orgId: st
       <Card title="Abunə">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Item label="Plan" value={PLANS[sub.plan].label} />
-          <Item label="Vəziyyət" value={<Badge tone={st.tone}>{st.key === "active" ? "Aktiv" : st.label}</Badge>} />
+          <Item label="Vəziyyət" value={<Badge tone={st.tone}>{st.key === "active" ? "Aktiv" : st.key === "expired" ? "Müddət bitib" : st.label}</Badge>} />
           <Item label={sub.plan === "trial" || (!sub.paid_until && st.key !== "free") ? "Sınaq bitir" : "Ödənilib (tarixə qədər)"} value={st.key === "free" ? "Müddətsiz" : fmtDate(st.until)} />
           <Item label="Aylıq məbləğ" value={amount ? azn(amount) : sub.plan === "trial" ? `${azn(PLANS.starter.price!)}-dan` : "—"} />
         </div>
