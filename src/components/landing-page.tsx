@@ -55,6 +55,7 @@ export default function LandingPage() {
   return (
     <main className="landing-page">
       <LandingHeader />
+      <div className="hero-band">
       <section className="hero-section site-wrap" aria-labelledby="hero-title">
         <div className="hero-copy">
           <span className="eyebrow"><span className="eyebrow-dot" /> AQRA BİZNES, AĞILLI İDARƏETMƏ</span>
@@ -71,6 +72,7 @@ export default function LandingPage() {
           <DashboardPreview />
         </div>
       </section>
+      </div>
 
       <section className="module-section" id="platform" aria-labelledby="modules-title">
         <div className="site-wrap">
@@ -99,7 +101,7 @@ export default function LandingPage() {
             <li><span aria-hidden="true">✓</span> Anbarları və əməliyyatları qaydaya salın</li>
             <li><span aria-hidden="true">✓</span> Gəlir, xərc və nəticələri nəzərdən keçirin</li>
           </ul>
-          <a className="text-link" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">AgroPilot ilə tanış olun <ArrowIcon /></a>
+          <a className="button button-primary operations-cta" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">AgroPilot ilə tanış olun <ArrowIcon /></a>
         </div>
         <div className="operations-preview" aria-label="Ehtiyat və maliyyə görünüşlərinin nümunəsi">
           <div className="inventory-window">

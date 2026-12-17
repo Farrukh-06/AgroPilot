@@ -10,7 +10,7 @@
   --border: color-mix(in srgb, var(--ink) 12%, transparent);
   --soft-border: color-mix(in srgb, var(--ink) 7%, transparent);
   --shadow: 0 18px 52px color-mix(in srgb, var(--ink) 10%, transparent);
-  --font-ui: "Inter", "Aptos", "Segoe UI", system-ui, sans-serif;
+  --font-ui: var(--font-inter), "Inter", "Aptos", "Segoe UI", system-ui, sans-serif;
 }
 
 @theme inline {
@@ -56,7 +56,7 @@ button, input, select, textarea { font: inherit; }
 .site-wrap { width: min(1200px, calc(100% - 56px)); margin-inline: auto; }
 .landing-header { position: sticky; z-index: 20; top: 0; border-bottom: 1px solid var(--soft-border); background: color-mix(in srgb, var(--white) 94%, transparent); backdrop-filter: blur(16px); }
 .header-inner { display: flex; min-height: 76px; align-items: center; justify-content: space-between; gap: 28px; }
-.landing-brand { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--ink); font-size: 1.2rem; font-weight: 750; letter-spacing: -0.045em; text-decoration: none; }
+.landing-brand { display: inline-flex; min-height: 44px; flex: 0 0 auto; align-items: center; gap: 10px; color: var(--ink); font-size: 1.2rem; font-weight: 750; letter-spacing: -0.02em; text-decoration: none; }
 .brand-symbol { display: grid; width: 36px; height: 36px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: var(--forest); color: var(--white); }
 .brand-symbol svg { width: 26px; height: 26px; }
 .landing-brand-compact .brand-symbol { width: 30px; height: 30px; background: color-mix(in srgb, var(--white) 12%, transparent); }
@@ -65,29 +65,34 @@ button, input, select, textarea { font: inherit; }
 .desktop-nav a, .nav-sign-in, .footer-main nav a, .footer-auth a { min-height: 44px; display: inline-flex; align-items: center; color: var(--muted); font-size: 0.9rem; font-weight: 550; text-decoration: none; transition: color 160ms ease; }
 .desktop-nav a:hover, .nav-sign-in:hover, .footer-main nav a:hover, .footer-auth a:hover { color: var(--forest); }
 .header-actions { gap: 20px; }
-.button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 12px; padding: 0 20px; border: 1px solid transparent; border-radius: 8px; font-size: 0.9rem; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease; }
+.button { display: inline-flex; height: 48px; min-width: 264px; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; border: 1px solid transparent; border-radius: 8px; font-size: 0.94rem; font-weight: 650; letter-spacing: -0.005em; line-height: 1; text-align: center; white-space: nowrap; text-decoration: none; transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease; }
 .button:hover { transform: translateY(-1px); }
-.button svg { width: 17px; height: 17px; }
+.button svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .button-primary { background: var(--forest); color: var(--white); }
 .button-primary:hover { background: color-mix(in srgb, var(--forest) 88%, var(--ink)); }
 .button-secondary { border-color: var(--border); background: var(--white); color: var(--ink); }
 .button-secondary:hover { border-color: var(--forest); }
 .button-light { background: var(--white); color: var(--forest); }
-.button-nav { min-height: 42px; padding-inline: 16px; font-size: 0.85rem; }
+/* Same height and type as every other button; only the width is free so it fits the header. */
+.button-nav { min-width: 0; }
 .mobile-menu { display: none; }
 
+/* Illustrated farm landscape (fields, greenhouses, farmhouse) behind the hero. */
+.hero-band { position: relative; padding-bottom: clamp(130px, 15vw, 220px); }
+.hero-band::before { content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: clamp(260px, 26vw, 380px); background: url("/landscape.svg") center bottom / cover no-repeat; pointer-events: none; }
+.hero-band > .hero-section { position: relative; }
 .hero-section { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); align-items: center; gap: clamp(36px, 6vw, 84px); padding-block: clamp(56px, 7.6vw, 102px) clamp(76px, 9vw, 120px); }
 .hero-copy { max-width: 540px; }
-.eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--forest); font-size: 0.78rem; font-weight: 750; letter-spacing: 0.11em; line-height: 1.4; }
+.eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--forest); font-size: 0.78rem; font-weight: 750; letter-spacing: 0.08em; line-height: 1.4; }
 .eyebrow-dot, .preview-caption i, .preview-status i, .preview-footnote i, .stock-status i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--forest); }
-.hero-copy h1 { max-width: 610px; margin: 22px 0 20px; font-size: clamp(3rem, 5.6vw, 5.15rem); font-weight: 650; letter-spacing: -0.075em; line-height: 0.99; text-wrap: balance; }
+.hero-copy h1 { max-width: 610px; margin: 22px 0 20px; font-size: clamp(3rem, 5.6vw, 5.15rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.04; text-wrap: balance; }
 .hero-copy h1 em { color: var(--forest); font-style: normal; }
 .hero-description { max-width: 510px; margin: 0; color: var(--muted); font-size: 1.08rem; line-height: 1.65; text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .hero-assurance { display: flex; align-items: center; gap: 11px; margin-top: 32px; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
 .assurance-mark { display: grid; width: 26px; height: 26px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: var(--sage); color: var(--forest); font-weight: 750; }
 .hero-preview-wrap { min-width: 0; }
-.preview-caption { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 12px; color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; }
+.preview-caption { display: flex; justify-content: space-between; gap: 14px; margin: 0 0 12px; color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; }
 .preview-caption span:last-child, .preview-status, .preview-footnote span:last-child { display: inline-flex; align-items: center; gap: 8px; }
 .preview-caption i, .preview-status i, .preview-footnote i { width: 7px; height: 7px; }
 .dashboard-preview { display: flex; min-height: 420px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--white); box-shadow: var(--shadow); }
@@ -110,8 +115,8 @@ button, input, select, textarea { font: inherit; }
 .preview-crumb b { padding-inline: 5px; color: var(--ink); }
 .preview-status { color: var(--forest); }
 .preview-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 18px 14px; }
-.preview-kicker { margin: 0 0 5px; color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.09em; }
-.preview-heading h2 { margin: 0; font-size: 1.28rem; font-weight: 650; letter-spacing: -0.035em; }
+.preview-kicker { margin: 0 0 5px; color: var(--muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; }
+.preview-heading h2 { margin: 0; font-size: 1.28rem; font-weight: 650; letter-spacing: -0.015em; }
 .preview-heading p:last-child { margin: 5px 0 0; color: var(--muted); font-size: 0.79rem; line-height: 1.5; }
 .preview-period { display: inline-flex; min-height: 36px; align-items: center; gap: 9px; padding: 0 10px; border: 1px solid var(--soft-border); border-radius: 6px; color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
 .preview-period b { color: var(--ink); }
@@ -138,7 +143,7 @@ button, input, select, textarea { font: inherit; }
 
 .module-section { padding-block: 82px 88px; border-block: 1px solid var(--soft-border); background: var(--white); }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 32px; }
-.section-heading h2, .operations-copy h2, .insight-copy h2, .pricing-copy h2, .faq-heading h2, .closing-section h2 { margin: 13px 0 0; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 620; letter-spacing: -0.06em; line-height: 1.08; text-wrap: balance; }
+.section-heading h2, .operations-copy h2, .insight-copy h2, .pricing-copy h2, .faq-heading h2, .closing-section h2 { margin: 13px 0 0; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 650; letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
 .section-heading > p { max-width: 430px; margin: 0 0 4px; color: var(--muted); font-size: 1rem; line-height: 1.65; }
 .module-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
 .module-card { position: relative; min-height: 226px; padding: 22px 21px 54px; background: var(--white); }
@@ -147,7 +152,7 @@ button, input, select, textarea { font: inherit; }
 .module-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 8px; background: var(--sage); color: var(--forest); }
 .feature-icon { width: 22px; height: 22px; }
 .module-index { color: var(--muted); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
-.module-card h3 { margin: 22px 0 8px; font-size: 1.08rem; font-weight: 650; letter-spacing: -0.025em; }
+.module-card h3 { margin: 22px 0 8px; font-size: 1.08rem; font-weight: 650; letter-spacing: -0.01em; }
 .module-card p { max-width: 260px; margin: 0; color: var(--muted); font-size: 0.91rem; line-height: 1.6; }
 .module-card > a { position: absolute; right: 20px; bottom: 16px; display: grid; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--forest); }
 .module-card > a:hover { background: var(--sage); }
@@ -169,7 +174,7 @@ button, input, select, textarea { font: inherit; }
 .window-date { margin-left: auto; font-size: 0.7rem; }
 .inventory-window-body { padding: 20px; }
 .window-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.window-heading small, .pricing-card-label { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; }
+.window-heading small, .pricing-card-label { display: block; color: var(--muted); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; }
 .window-heading strong { display: block; margin-top: 5px; font-size: 1.15rem; font-weight: 650; }
 .window-action { display: inline-flex; min-height: 38px; align-items: center; gap: 8px; padding-inline: 11px; border: 1px solid var(--soft-border); border-radius: 6px; color: var(--muted); font-size: 0.76rem; }
 .inventory-table { margin-top: 18px; }
@@ -181,7 +186,7 @@ button, input, select, textarea { font: inherit; }
 .finance-note-icon .feature-icon { width: 20px; height: 20px; }
 .finance-note > span:nth-child(2) { min-width: 0; }
 .finance-note small, .finance-note strong, .finance-note em { display: block; }
-.finance-note small { color: var(--muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; }
+.finance-note small { color: var(--muted); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; }
 .finance-note strong { margin-top: 3px; font-size: 0.9rem; }
 .finance-note em { margin-top: 3px; color: var(--muted); font-size: 0.73rem; font-style: normal; line-height: 1.4; }
 .finance-note-arrow { margin-left: auto; color: var(--forest); }
@@ -213,7 +218,7 @@ button, input, select, textarea { font: inherit; }
 .pricing-inner { display: grid; grid-template-columns: 0.8fr 1.2fr; align-items: center; gap: clamp(38px, 8vw, 100px); }
 .pricing-copy h2 { max-width: 420px; }
 .pricing-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); }
-.pricing-card h3 { margin: 11px 0 7px; font-size: 1.22rem; font-weight: 650; letter-spacing: -0.03em; }
+.pricing-card h3 { margin: 11px 0 7px; font-size: 1.22rem; font-weight: 650; letter-spacing: -0.015em; }
 .pricing-card p { max-width: 420px; margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
 .pricing-card .button { flex: 0 0 auto; }
 
@@ -265,11 +270,12 @@ button, input, select, textarea { font: inherit; }
   .mobile-menu nav a { display: flex; min-height: 46px; align-items: center; padding-inline: 12px; border-radius: 6px; color: var(--ink); font-size: 0.95rem; text-decoration: none; }
   .mobile-menu nav a:hover { background: var(--sage); }
   .nav-sign-in { display: none; }
-  .button-nav { min-height: 42px; flex: 0 0 auto; padding-inline: 13px; font-size: 0.82rem; white-space: nowrap; }
+  .button-nav { flex: 0 0 auto; padding-inline: 16px; }
   .hero-section { gap: 34px; padding-block: 54px 70px; }
   .hero-copy h1 { max-width: 590px; margin-top: 18px; font-size: clamp(2.7rem, 11vw, 4rem); }
   .hero-description { font-size: 1rem; }
-  .hero-actions { gap: 9px; margin-top: 24px; }
+  .hero-actions { flex-direction: column; gap: 10px; margin-top: 24px; }
+  .landing-page .button:not(.button-nav) { width: 100%; min-width: 0; }
   .hero-assurance { align-items: flex-start; margin-top: 23px; font-size: 0.83rem; }
   .dashboard-preview { min-height: 0; }
   .preview-sidebar { display: none; }
@@ -320,8 +326,8 @@ button, input, select, textarea { font: inherit; }
   .landing-brand { gap: 7px; font-size: 1.08rem; }
   .brand-symbol { width: 32px; height: 32px; }
   .header-actions { gap: 10px; }
-  .button-nav { padding-inline: 10px; }
-  .preview-caption { font-size: 0.68rem; letter-spacing: 0.07em; }
+  .button-nav { padding-inline: 14px; }
+  .preview-caption { font-size: 0.68rem; letter-spacing: 0.08em; }
   .preview-content { padding: 12px; }
   .preview-heading { flex-direction: column; gap: 10px; }
   .preview-period { align-self: flex-start; }
