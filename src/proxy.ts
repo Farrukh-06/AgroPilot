@@ -12,7 +12,8 @@ function redirectTo(request: NextRequest, path: string, from: NextResponse) {
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  const isPublic = path === "/" || path === "/robots.txt" || path === "/sitemap.xml" || AUTH_PAGES.includes(path) || path.startsWith("/auth/");
+  // Google Search Console ownership file (public/google….html) must be reachable without a login.
+  const isPublic = path === "/" || path === "/robots.txt" || path === "/sitemap.xml" || /^\/google[0-9a-f]+\.html$/.test(path) || AUTH_PAGES.includes(path) || path.startsWith("/auth/");
   const hasSupabaseConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
