@@ -79,6 +79,19 @@ export function ExportLink({ href, children = "Excel-ə yüklə", title }: { hre
   );
 }
 
+/** Link to the Excel import page for one kind of data. */
+export function ImportLink({ href, children = "Excel-dən idxal" }: { href: string; children?: ReactNode }) {
+  return (
+    <a href={href}
+      className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50">
+      <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+      </svg>
+      {children}
+    </a>
+  );
+}
+
 export function StatCard({ label, value, tone }: { label: string; value: string; tone?: "warn" }) {
   return (
     <div className="rounded-xl border border-neutral-200 bg-white p-4">

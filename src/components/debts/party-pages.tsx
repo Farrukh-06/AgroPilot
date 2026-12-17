@@ -5,7 +5,7 @@ import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
 import { businessConfig } from "@/config/business-types";
-import { Card, PageTitle, StatCard, Table, Td, Badge, ExportLink } from "@/components/ui";
+import { Card, PageTitle, StatCard, Table, Td, Badge, ExportLink, ImportLink } from "@/components/ui";
 import { PartyCreateForm, PartyEditForm, SettleForm, OpeningDebtForm } from "@/components/debt-forms";
 import { cleanSearch, num, type Row } from "@/lib/inventory-data";
 import { today as todayIn, addDays } from "@/lib/dates";
@@ -51,7 +51,7 @@ export async function PartyList({ kind, slug, show = "debt", q = "" }: { kind: K
   const tabs: [string, string][] = [["debt", "Borclular"], ["overdue", "Vaxtı keçənlər"], ["all", "Hamısı"]];
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle sub={`${ctx.org.name} · ${biz.label}`} action={<ExportLink href={`/${slug}/export/${kind === "customer" ? "customers" : "suppliers"}`}>Borc siyahısı — Excel</ExportLink>}>{k.title}</PageTitle>
+      <PageTitle sub={`${ctx.org.name} · ${biz.label}`} action={<>{ctx.permissions.has("contacts.write") && <ImportLink href={`/${slug}/import?type=${kind === "customer" ? "customers" : "suppliers"}`} />}<ExportLink href={`/${slug}/export/${kind === "customer" ? "customers" : "suppliers"}`}>Borc siyahısı — Excel</ExportLink></>}>{k.title}</PageTitle>
 
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard label={k.total} value={money(totalDebt)} tone={totalDebt > 0 ? "warn" : undefined} />

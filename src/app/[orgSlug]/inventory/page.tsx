@@ -4,7 +4,7 @@ import { getOrgContext } from "@/lib/org-context";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber, formatDate, INTL_LOCALE } from "@/i18n";
-import { Card, Badge, Table, Td, PageTitle, ExportLink } from "@/components/ui";
+import { Card, Badge, Table, Td, PageTitle, ExportLink, ImportLink } from "@/components/ui";
 import { BarChart } from "@/components/charts";
 import Tabs from "@/components/tabs";
 import { loadOperationData, today, num, type Row } from "@/lib/inventory-data";
@@ -90,7 +90,7 @@ export default async function InventoryPage({ params }: { params: Promise<{ orgS
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
-      <PageTitle action={<ExportLink href={`/${ctx.org.slug}/export/stock`}>Anbar qalığı — Excel</ExportLink>} sub={ctx.org.name}>{t("inv.title")}</PageTitle>
+      <PageTitle action={<>{ctx.permissions.has("inventory.write") && <ImportLink href={`/${ctx.org.slug}/import?type=products`} />}<ExportLink href={`/${ctx.org.slug}/export/stock`}>Anbar qalığı — Excel</ExportLink></>} sub={ctx.org.name}>{t("inv.title")}</PageTitle>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {kpi(t("inv.kpi_products"), formatNumber(active.length, locale, 0))}
