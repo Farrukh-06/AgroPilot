@@ -23,7 +23,7 @@ export function OnboardingShell({ step, name, children }: { step: 1 | 2; name: s
   const steps = ["Hesab", "Biznes növü", "Biznes məlumatları", "İş paneli"];
   const current = step + 1;
   return (
-    <main className="min-h-screen bg-background px-4 py-8 sm:py-12">
+    <main className="auth-scene min-h-screen bg-background px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3"><LogoMark /><p className="text-xl font-bold tracking-tight text-foreground">AgroPilot</p></div>

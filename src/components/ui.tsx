@@ -129,7 +129,7 @@ export const Td = ({ children, right }: { children?: ReactNode; right?: boolean 
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 sm:py-10">
+    <main className="auth-scene flex min-h-screen items-center justify-center bg-background px-4 py-8 sm:py-10">
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3"><LogoMark /><p className="text-xl font-bold tracking-tight text-foreground">AgroPilot</p></div>

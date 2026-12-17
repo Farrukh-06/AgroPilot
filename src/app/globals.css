@@ -141,7 +141,7 @@ button, input, select, textarea { font: inherit; }
 .preview-activity a { display: inline-flex; align-items: center; gap: 5px; margin-top: auto; color: var(--forest); font-size: 0.75rem; font-weight: 650; text-decoration: none; }
 .preview-footnote { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 0.68rem; }
 
-.module-section { padding-block: 82px 88px; border-block: 1px solid var(--soft-border); background: var(--white); }
+.module-section { padding-block: 82px 88px; border-block: 1px solid var(--soft-border); background: url("/bg-contours-light.svg") center / cover no-repeat, var(--white); }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 32px; }
 .section-heading h2, .operations-copy h2, .insight-copy h2, .pricing-copy h2, .faq-heading h2, .closing-section h2 { margin: 13px 0 0; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 650; letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
 .section-heading > p { max-width: 430px; margin: 0 0 4px; color: var(--muted); font-size: 1rem; line-height: 1.65; }
@@ -158,6 +158,11 @@ button, input, select, textarea { font: inherit; }
 .module-card > a:hover { background: var(--sage); }
 .module-card > a svg { width: 18px; height: 18px; }
 
+/* Aerial view of patchwork fields behind the inventory preview, fading out at the edges. */
+.operations-preview { position: relative; isolation: isolate; }
+.operations-preview::before { content: ""; position: absolute; z-index: -1; inset: -70px -80px; background: url("/bg-fields.svg") center / cover no-repeat; -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent); mask-image: radial-gradient(closest-side, #000 50%, transparent); pointer-events: none; }
+/* Sign-in, sign-up and onboarding: the same farm landscape along the bottom of the screen. */
+.auth-scene { background-image: url("/landscape.svg"); background-repeat: no-repeat; background-position: center bottom; background-size: max(100%, 1200px) auto; }
 .operations-section { display: grid; grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); align-items: center; gap: clamp(44px, 8vw, 112px); padding-block: 100px; }
 .operations-copy h2 { max-width: 500px; }
 .operations-copy > p, .pricing-copy > p { max-width: 490px; margin: 20px 0 0; color: var(--muted); font-size: 1.02rem; line-height: 1.7; }
@@ -191,7 +196,7 @@ button, input, select, textarea { font: inherit; }
 .finance-note em { margin-top: 3px; color: var(--muted); font-size: 0.73rem; font-style: normal; line-height: 1.4; }
 .finance-note-arrow { margin-left: auto; color: var(--forest); }
 
-.insight-band { padding-block: 82px; background: var(--forest); color: var(--white); }
+.insight-band { padding-block: 82px; background: url("/bg-contours.svg") center / cover no-repeat, var(--forest); color: var(--white); }
 .insight-inner { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); align-items: center; gap: clamp(44px, 8vw, 100px); }
 .eyebrow-light { color: color-mix(in srgb, var(--white) 76%, transparent); }
 .insight-copy h2 { max-width: 480px; }
@@ -214,7 +219,7 @@ button, input, select, textarea { font: inherit; }
 .benefits-section strong { font-size: 0.94rem; font-weight: 650; }
 .benefits-section small { margin-top: 5px; color: var(--muted); font-size: 0.83rem; line-height: 1.5; }
 
-.pricing-section { padding-block: 86px; background: var(--white); }
+.pricing-section { padding-block: 86px; background: url("/bg-contours-light.svg") left center / cover no-repeat, var(--white); }
 .pricing-inner { display: grid; grid-template-columns: 0.8fr 1.2fr; align-items: center; gap: clamp(38px, 8vw, 100px); }
 .pricing-copy h2 { max-width: 420px; }
 .pricing-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); }
@@ -234,7 +239,7 @@ button, input, select, textarea { font: inherit; }
 .faq-list details[open] summary span { transform: rotate(45deg); }
 .faq-list details p { max-width: 650px; margin: -2px 36px 18px 0; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
 
-.closing-section { display: flex; align-items: center; justify-content: space-between; gap: 26px; margin-bottom: 70px; padding: 35px 38px; border-radius: 10px; background: var(--forest); color: var(--white); }
+.closing-section { display: flex; align-items: center; justify-content: space-between; gap: 26px; margin-bottom: 70px; padding: 35px 38px; border-radius: 10px; background: url("/bg-hills.svg") center bottom / max(100%, 900px) auto no-repeat, var(--forest); color: var(--white); }
 .closing-section h2 { max-width: 620px; font-size: clamp(1.8rem, 3vw, 2.45rem); }
 .closing-section p { margin: 10px 0 0; color: color-mix(in srgb, var(--white) 78%, transparent); font-size: 0.94rem; line-height: 1.5; }
 .closing-section .button { flex: 0 0 auto; }
