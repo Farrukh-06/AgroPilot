@@ -1,3 +1,4 @@
+import { isSafeNext } from "@/lib/safe-next";
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
@@ -25,7 +26,7 @@ export async function proxy(request: NextRequest) {
 
   if (!user && !isPublic) {
     // Invitation links bring the person back after signing in / up.
-    const next = /^\/invite\/[a-f0-9]{64}$/.test(path) || path === "/admin" ? `?next=${encodeURIComponent(path)}` : "";
+    const next = isSafeNext(path) ? `?next=${encodeURIComponent(path)}` : "";
     return redirectTo(request, `/sign-in${next}`, response);
   }
   if (user && AUTH_PAGES.includes(path)) return redirectTo(request, "/", response);
