@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useActionState } from "react";
 import { signIn } from "@/app/actions";
 import { AuthCard, Field } from "@/components/ui";
-import { FormMessage, SubmitButton } from "@/components/form";
+import { FormMessage, SubmitButton, keepValues } from "@/components/form";
 import { useT } from "@/i18n/client";
 
 export default function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -14,7 +14,7 @@ export default function SignInPage({ searchParams }: { searchParams: Promise<{ n
   const [state, action, pending] = useActionState(signIn, undefined);
   return (
     <AuthCard title={t("auth.sign_in")} subtitle={t("auth.sign_in_sub")}>
-      <form action={action} className="space-y-4">
+      <form action={action} onSubmit={keepValues(action)} className="space-y-4">
         {nextOk && <input type="hidden" name="next" value={nextOk} />}
         <Field label={t("auth.email")} name="email" type="email" required autoComplete="email" />
         <Field label={t("auth.password")} name="password" type="password" required autoComplete="current-password" />

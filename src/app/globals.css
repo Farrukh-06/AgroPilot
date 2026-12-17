@@ -339,3 +339,7 @@ a { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Grid items default to min-width:auto, so a wide table inside one stretches the page on phones.
+   Let them shrink; the table's own .overflow-x-auto wrapper then scrolls instead. */
+main .grid > * { min-width: 0; }

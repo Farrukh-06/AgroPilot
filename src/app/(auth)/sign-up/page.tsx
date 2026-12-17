@@ -3,7 +3,7 @@ import Link from "next/link";
 import { use, useActionState } from "react";
 import { signUp } from "@/app/actions";
 import { AuthCard, Field } from "@/components/ui";
-import { FormMessage, SubmitButton } from "@/components/form";
+import { FormMessage, SubmitButton, keepValues } from "@/components/form";
 import { useT } from "@/i18n/client";
 
 export default function SignUpPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -14,7 +14,7 @@ export default function SignUpPage({ searchParams }: { searchParams: Promise<{ n
   const [state, action, pending] = useActionState(signUp, undefined);
   return (
     <AuthCard title={t("auth.sign_up_title")} subtitle={t("auth.sign_up_sub")}>
-      <form action={action} className="space-y-4">
+      <form action={action} onSubmit={keepValues(action)} className="space-y-4">
         {nextOk && <input type="hidden" name="next" value={nextOk} />}
         <Field label={t("auth.full_name")} name="fullName" required autoComplete="name" />
         <Field label={t("auth.email")} name="email" type="email" required autoComplete="email" />

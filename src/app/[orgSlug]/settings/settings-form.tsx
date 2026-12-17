@@ -3,7 +3,7 @@ import { useActionState, useState } from "react";
 import { updateOrgSettings } from "@/app/settings-actions";
 import { BUSINESS, BUSINESS_TYPES, type BusinessType, type DetailField } from "@/config/business-types";
 import { DetailInput } from "@/components/detail-input";
-import { FormMessage, SubmitButton } from "@/components/form";
+import { FormMessage, SubmitButton, keepValues } from "@/components/form";
 
 const input = "app-control w-full rounded-lg border px-3 py-3 text-base outline-none transition focus:ring-2 focus:ring-primary/20";
 const CURRENCIES = [["AZN", "Azərbaycan manatı"], ["USD", "ABŞ dolları"], ["EUR", "Avro"], ["TRY", "Türk lirəsi"], ["RUB", "Rusiya rublu"], ["GEL", "Gürcü larisi"]];
@@ -33,7 +33,7 @@ export function OrgSettingsForm({ slug, initial }: { slug: string; initial: OrgV
   const zones = TIMEZONES.includes(initial.timezone) ? TIMEZONES : [initial.timezone, ...TIMEZONES];
 
   return (
-    <form action={action} className="space-y-8">
+    <form action={action} onSubmit={keepValues(action)} className="space-y-8">
       <input type="hidden" name="slug" value={slug} />
       <section className="space-y-4">
         <h3 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Biznes və əlaqə</h3>

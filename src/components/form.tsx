@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useT } from "@/i18n/client";
 
 type State = { error?: string; message?: string } | undefined;
@@ -11,6 +11,18 @@ export function FormMessage({ state }: { state: State }) {
   if (state?.message)
     return <p role="status" className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{t(state.message)}</p>;
   return null;
+}
+
+/**
+ * React 19 clears a form after every action submission, so a validation error wiped what the user typed.
+ * Submitting through this handler keeps the values; forms are still reset explicitly after a successful save.
+ */
+export function keepValues(formAction: (fd: FormData) => void) {
+  return (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter ?? undefined);
+    startTransition(() => formAction(fd));
+  };
 }
 
 type Variant = "primary" | "danger" | "outline";
@@ -74,7 +86,10 @@ export function ActionForm({
         if (confirm && !confirmed.current) {
           e.preventDefault();
           dlg.current?.showModal();
-        } else confirmed.current = false;
+          return;
+        }
+        confirmed.current = false;
+        keepValues(formAction)(e);
       }}
     >
       {rid && <input type="hidden" name="requestId" value={rid} />}

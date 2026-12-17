@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
 import { completeOnboarding, signOut, startOnboarding } from "@/app/actions";
 import { BUSINESS, BUSINESS_TYPES, type BusinessType, type BusinessTypeConfig, type DetailField } from "@/config/business-types";
-import { FormMessage, SubmitButton } from "@/components/form";
+import { FormMessage, SubmitButton, keepValues } from "@/components/form";
 import { LogoMark } from "@/components/icons";
 import { DetailInput } from "@/components/detail-input";
 
@@ -53,7 +53,7 @@ export function BusinessStartForm({ initial }: { initial?: StartValues }) {
   const [state, action, pending] = useActionState(startOnboarding, undefined);
   const [type, setType] = useState<BusinessType | "">(initial?.businessType ?? "");
   return (
-    <form action={action} className="app-auth-panel space-y-8 rounded-2xl border p-6 sm:p-8">
+    <form action={action} onSubmit={keepValues(action)} className="app-auth-panel space-y-8 rounded-2xl border p-6 sm:p-8">
       <div>
         <h1 className="text-xl font-semibold text-neutral-900">Biznesiniz nə ilə məşğuldur?</h1>
         <p className="mt-1 text-sm text-neutral-500">Seçiminizə uyğun iş paneli, ehtiyat kateqoriyaları və hesabatlar hazırlanacaq.</p>
@@ -109,7 +109,7 @@ export function BusinessDetailsForm({ config, orgName }: { config: BusinessTypeC
   const [state, action, pending] = useActionState(completeOnboarding, undefined);
   const wide = (f: DetailField) => f.kind === "multi" || (f.kind === "text" && (f.max ?? 0) > 100);
   return (
-    <form action={action} className="app-auth-panel space-y-8 rounded-2xl border p-6 sm:p-8">
+    <form action={action} onSubmit={keepValues(action)} className="app-auth-panel space-y-8 rounded-2xl border p-6 sm:p-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-sm font-medium text-green-700"><span aria-hidden="true">{config.emoji}</span> {config.label}</p>
