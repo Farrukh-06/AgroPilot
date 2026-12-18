@@ -116,7 +116,7 @@ export function Donut({
   const r = 62, cx = 80, cy = 80, sw = 24, C = 2 * Math.PI * r;
   let offset = 0;
   return (
-    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+    <div className="flex flex-col items-center gap-5 sm:flex-row lg:flex-col">
       <svg viewBox="0 0 160 160" role="img" aria-label={shareLabel} className="h-44 w-44 shrink-0">
         <circle cx={cx} cy={cy} r={r} fill="none" stroke="#f3f4f6" strokeWidth={sw} />
         {segments.map((s) => {
@@ -138,8 +138,8 @@ export function Donut({
           <li key={s.label} className="flex items-center gap-2 text-sm">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: s.color }} />
             <span className="min-w-0 flex-1 truncate text-neutral-700">{s.label}</span>
-            <span className="tabular-nums font-medium text-neutral-900">{fmtMoney(s.value)}</span>
-            <span className="w-14 text-right tabular-nums text-neutral-500">{fmtPct(s.value / total)}</span>
+            <span className="shrink-0 tabular-nums font-medium text-neutral-900">{fmtMoney(s.value)}</span>
+            <span className="w-14 shrink-0 text-right tabular-nums text-neutral-500">{fmtPct(s.value / total)}</span>
           </li>
         ))}
       </ul>
