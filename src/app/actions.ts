@@ -51,6 +51,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   if (!parsed.success) return { error: first(parsed.error) };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error?.code === "email_not_confirmed") return { error: "err.email_not_confirmed" };
   if (error || !data.user) return { error: "err.invalid_credentials" };
 
   // Restore the saved language preference (profile first, then organization default).

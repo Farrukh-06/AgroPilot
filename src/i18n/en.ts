@@ -21,6 +21,8 @@ export const en = {
   "auth.sign_up_title": "Create your account", "auth.sign_up_sub": "You'll set up your business next.",
   "auth.full_name": "Full name", "auth.password_min": "Password (min. 8 characters)",
   "auth.have_account": "Already have an account?", "auth.account_created": "Account created. Check your email to confirm it, then sign in.",
+  "auth.link_confirmed": "Your email is confirmed. Sign in with your email and password.", "auth.link_expired": "This link has expired or was already used. Try signing in; if your email is not confirmed yet, sign up again with the same address to get a new link.",
+  "auth.reset_link_expired": "This reset link has expired or was already used. Request a new one below.", "auth.reset_link_other_browser": "The reset link has to be opened in the same browser where you requested it. Request a new link below and open it on this device.",
   "auth.reset_title": "Reset your password", "auth.reset_sub": "We'll email you a reset link.",
   "auth.send_link": "Send reset link", "auth.back_to_sign_in": "Back to sign in",
   "auth.reset_sent": "If an account exists for that email, a reset link has been sent.",
@@ -29,6 +31,7 @@ export const en = {
   // errors
   "err.email": "Enter a valid email address", "err.password_min": "Password must be at least 8 characters",
   "err.full_name": "Enter your full name", "err.passwords_match": "Passwords do not match",
+  "err.email_not_confirmed": "Your email is not confirmed yet. Open the link we sent you (check Spam too), then sign in.",
   "err.invalid_credentials": "Invalid email or password", "err.business_name": "Business name is required",
   "err.country": "Country is required", "err.currency": "Currency must be a 3-letter code",
   "err.select_business_type": "Select your business type", "err.out_of_range": "A value is outside the allowed range.", "err.email_taken": "An account with this email already exists. Sign in instead.", "err.weak_password": "Choose a stronger password.", "err.rate_limit": "Too many attempts. Please wait a minute and try again.", "err.signup_disabled": "Registration is temporarily unavailable.", "err.harvest_stock_pair": "Select both a product and a warehouse to add the harvest to stock.", "err.harvest_posted": "This harvest was added to stock and cannot be deleted. Use a stock adjustment instead.", "err.org_exists": "You already have an organization.", "err.invite_invalid": "This invitation link is no longer valid.", "err.invite_email": "This invitation was sent to a different email address.", "err.role_rank": "You cannot assign or change a role equal to or higher than your own.", "err.last_owner": "An organization must keep at least one owner.", "err.invite_limit": "Too many open invitations. Revoke some first.", "err.credit_needs_customer": "Choose a customer for a sale that is not fully paid, so the debt is recorded against them.", "err.due_before_date": "The due date cannot be before the sale date.", "msg.payment_received": "Payment received and applied to the oldest debts.", "msg.payment_made": "Payment recorded and applied to the oldest debts.", "err.select_activity": "Select at least one business activity", "err.generic": "Something went wrong. Please try again.",
