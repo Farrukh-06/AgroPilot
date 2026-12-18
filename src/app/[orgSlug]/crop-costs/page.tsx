@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -42,7 +42,7 @@ export default async function CropCostsPage({ params, searchParams }: {
     );
   }
 
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const [repR, sitesR] = await Promise.all([
     supabase.rpc("crop_cost_report", { p_org: ctx.org.id }),
     supabase.from("cost_centers").select("id,name").eq("organization_id", ctx.org.id).order("name"),
@@ -114,9 +114,9 @@ export default async function CropCostsPage({ params, searchParams }: {
                   </div>
                 ) : (
                   <>
-                    <div className="mt-4 grid grid-cols-3 gap-3">
+                    <div className="mt-4 grid grid-cols-3 items-end gap-3">
                       <div><p className="text-xs uppercase tracking-wide text-neutral-500">Maya</p><p className="text-xl font-semibold tabular-nums text-neutral-900">{perKg(uc)}</p></div>
-                      <div><p className="text-xs uppercase tracking-wide text-neutral-500">Satış qiyməti</p><p className="text-xl font-semibold tabular-nums text-neutral-900">{price != null ? perKg(price) : "—"}</p></div>
+                      <div><p className="text-xs uppercase tracking-wide text-neutral-500">Satış</p><p className="text-xl font-semibold tabular-nums text-neutral-900">{price != null ? perKg(price) : "—"}</p></div>
                       <div><p className="text-xs uppercase tracking-wide text-neutral-500">Mənfəət</p>
                         <p className={`text-xl font-semibold tabular-nums ${m == null ? "text-neutral-400" : m >= 0 ? "text-green-700" : "text-red-700"}`}>{m == null ? "—" : `${m >= 0 ? "+" : "−"}${perKg(Math.abs(m))}`}</p></div>
                     </div>

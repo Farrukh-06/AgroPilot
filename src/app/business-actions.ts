@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org-context";
 import { mapDbError } from "@/lib/db-errors";
 import type { FormState } from "./actions";
@@ -38,7 +38,7 @@ async function guard(slug: string, perm: string): Promise<Ctx | null> {
 
 /** Runs a write once per requestId (blocks double-submits), then revalidates the organization's pages. */
 async function run(ctx: Ctx, requestId: string | undefined, fn: (s: SupabaseClient) => DbResult): Promise<FormState> {
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   if (requestId) {
     const { error: kErr } = await s.from("request_keys").insert({ organization_id: ctx.org.id, key: requestId });
     if (kErr) return { error: kErr.code === "23505" ? "err.duplicate_request" : mapDbError(kErr) };

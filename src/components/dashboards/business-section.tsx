@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { formatDate, formatMoney, formatNumber, type Locale } from "@/i18n";
 import type { OrgContext } from "@/lib/org-context";
 import { attrText, businessConfig, AREA_UNITS, STAGES, stageLabel, type BusinessTypeConfig } from "@/config/business-types";
@@ -67,7 +67,7 @@ function ProfileStrip({ ctx, biz }: { ctx: OrgContext; biz: BusinessTypeConfig }
 /* ---------------- seed / agrochemical sellers ---------------- */
 async function TradeSection({ ctx, locale, biz }: Props & { biz: BusinessTypeConfig }) {
   if (!ctx.permissions.has("inventory.read")) return null;
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const todayIso = today(ctx.timezone);
@@ -195,7 +195,7 @@ async function TradeSection({ ctx, locale, biz }: Props & { biz: BusinessTypeCon
 async function ProductionSection({ ctx, locale, biz }: Props & { biz: BusinessTypeConfig }) {
   if (!ctx.permissions.has("production.read")) return null;
   const site = biz.site!;
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const todayIso = today(ctx.timezone);

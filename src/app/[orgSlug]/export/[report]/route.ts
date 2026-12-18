@@ -1,5 +1,5 @@
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { visibleModules } from "@/config/modules";
 import { buildXlsx } from "@/lib/xlsx";
@@ -27,7 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ orgS
 
   const { from, to, today } = resolvePeriod(url.searchParams.get("from"), url.searchParams.get("to"), ctx.timezone);
   const { t } = await getT();
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   try {
     const sheets = await def.build({ s, ctx, t, today, p: { from, to, id, kind } });
     const body = buildXlsx(sheets);

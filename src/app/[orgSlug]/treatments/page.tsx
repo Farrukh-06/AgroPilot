@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -23,7 +23,7 @@ export default async function TreatmentsPage({ params, searchParams }: {
   const { locale } = await getT();
   const biz = businessConfig(ctx.businessType);
   const site = biz.site!;
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const canWrite = ctx.permissions.has("production.write");
   const canStock = ctx.permissions.has("inventory.write");

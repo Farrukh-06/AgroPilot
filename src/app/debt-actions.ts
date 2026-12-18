@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createOrgClient } from "@/lib/supabase/server";
 import { getOrgContext } from "@/lib/org-context";
 import { mapDbError } from "@/lib/db-errors";
 import type { FormState } from "./actions";
@@ -35,7 +35,7 @@ async function load(fd: FormData, perm: (k: Kind) => string[]) {
   const kind = fd.get("kind") === "supplier" ? "supplier" : "customer";
   const ctx = await getOrgContext(String(fd.get("slug") ?? ""));
   if (!ctx || !perm(kind).some((p) => ctx.permissions.has(p))) return null;
-  return { ctx, kind: kind as Kind, s: await createClient() };
+  return { ctx, kind: kind as Kind, s: await createOrgClient(ctx.org.id) };
 }
 
 /** Blocks a double submit of the same form (same request id). */

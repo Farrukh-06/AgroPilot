@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber } from "@/i18n";
 import { Card, Badge, Table, Td, PageTitle, ExportLink, ImportLink, Field, Select } from "@/components/ui";
@@ -20,7 +20,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
   const ctx = await getOrgContext(orgSlug);
   if (!ctx || !ctx.permissions.has("inventory.read")) notFound();
   const { locale, t } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const canWrite = ctx.permissions.has("inventory.write");
   const slug = ctx.org.slug;
   const biz = businessConfig(ctx.businessType);
@@ -110,7 +110,7 @@ export default async function ProductsPage({ params, searchParams }: { params: P
             <div className="space-y-3">
               {cats.map((c) => (
                 <div key={c.id} className="flex flex-wrap items-center gap-2">
-                  <ActionForm action={updateCategory} submitLabel={t("common.rename")} variant="outline" bare className="flex flex-1 items-center gap-2">
+                  <ActionForm action={updateCategory} submitLabel={t("common.rename")} variant="outline" bare className="flex min-w-0 flex-1 items-center gap-2">
                     <input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={c.id} />
                     <input name="name" defaultValue={c.name} required maxLength={80} aria-label={t("common.name")} className="min-w-0 flex-1 rounded-lg border border-neutral-300 px-3 py-1.5 text-sm outline-none focus:border-green-600" />
                   </ActionForm>

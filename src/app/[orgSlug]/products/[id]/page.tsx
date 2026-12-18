@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber, formatDate } from "@/i18n";
 import { Card, Badge, Table, Td, PageTitle, Field, Select, StatCard } from "@/components/ui";
@@ -16,7 +16,7 @@ export default async function ProductPage({ params }: { params: Promise<{ orgSlu
   const ctx = await getOrgContext(orgSlug);
   if (!ctx || !ctx.permissions.has("inventory.read") || !/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { locale, t } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const canWrite = ctx.permissions.has("inventory.write");
 

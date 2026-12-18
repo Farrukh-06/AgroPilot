@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, INTL_LOCALE } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -14,7 +14,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
   const ctx = await requireModule(orgSlug, "expenses");
   const { locale, t } = await getT();
   const biz = businessConfig(ctx.businessType);
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   // Manual expenses need finance rights; stock consumption / write-offs need inventory rights.
   const canCancel = (src: string) => src === "manual" ? ctx.permissions.has("finance.write")

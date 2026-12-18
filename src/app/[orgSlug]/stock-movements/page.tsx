@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber, formatDate } from "@/i18n";
 import { Card, Badge, Table, Td, PageTitle, ExportLink, Field, Select } from "@/components/ui";
@@ -21,7 +21,7 @@ export default async function MovementsPage({ params, searchParams }: { params: 
   const ctx = await getOrgContext(orgSlug);
   if (!ctx || !ctx.permissions.has("inventory.read")) notFound();
   const { locale, t } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const f = {

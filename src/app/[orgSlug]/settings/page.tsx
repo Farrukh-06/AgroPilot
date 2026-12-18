@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -18,7 +18,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ orgSl
   const { orgSlug } = await params;
   const ctx = await requireModule(orgSlug, "settings");
   const { t, locale } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const canOrg = ctx.permissions.has("org.manage");
   const canMembers = ctx.permissions.has("members.manage");

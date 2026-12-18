@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -16,7 +16,7 @@ export default async function ProductionPage({ params }: { params: Promise<{ org
   const { locale } = await getT();
   const biz = businessConfig(ctx.businessType);
   const site = biz.site!;
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const canWrite = ctx.permissions.has("production.write");
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const year = thisYear(ctx.timezone);

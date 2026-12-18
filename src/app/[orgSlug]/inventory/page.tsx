@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber, formatDate, INTL_LOCALE } from "@/i18n";
 import { Card, Badge, Table, Td, PageTitle, ExportLink, ImportLink } from "@/components/ui";
@@ -16,7 +16,7 @@ export default async function InventoryPage({ params }: { params: Promise<{ orgS
   const ctx = await getOrgContext(orgSlug);
   if (!ctx || !ctx.permissions.has("inventory.read")) notFound();
   const { locale, t } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const can = (p: string) => ctx.permissions.has(p);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const qty = (n: number) => formatNumber(n, locale, 3);

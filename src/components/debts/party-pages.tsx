@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -24,7 +24,7 @@ export async function PartyList({ kind, slug, show = "debt", q = "" }: { kind: K
   const k = K[kind];
   const ctx = await requireModule(slug, k.module);
   const { locale } = await getT();
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   const biz = businessConfig(ctx.businessType);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const today = todayIn(ctx.timezone);
@@ -117,7 +117,7 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
   const ctx = await requireModule(slug, k.module);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { locale } = await getT();
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const today = todayIn(ctx.timezone);
   const can = (p: string) => ctx.permissions.has(p);

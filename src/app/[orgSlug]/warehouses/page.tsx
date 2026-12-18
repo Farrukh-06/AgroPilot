@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatMoney, formatNumber } from "@/i18n";
 import { Card, Badge, Table, Td, PageTitle, Field } from "@/components/ui";
@@ -14,7 +14,7 @@ export default async function WarehousesPage({ params }: { params: Promise<{ org
   const ctx = await getOrgContext(orgSlug);
   if (!ctx || !ctx.permissions.has("inventory.read")) notFound();
   const { locale, t } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const [whR, batchR, prodR] = await Promise.all([
     supabase.from("warehouses").select("id,name,location,is_active").order("name"),

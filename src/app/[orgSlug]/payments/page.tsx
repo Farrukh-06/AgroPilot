@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -23,7 +23,7 @@ export default async function PaymentsPage({ params, searchParams }: {
   const sp = await searchParams;
   const ctx = await requireModule(orgSlug, "payments");
   const { locale, t } = await getT();
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const canCancelIn = ctx.permissions.has("sales.write") || ctx.permissions.has("finance.write");

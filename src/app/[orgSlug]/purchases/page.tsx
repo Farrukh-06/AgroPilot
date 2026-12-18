@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber } from "@/i18n";
 import { requireModule } from "@/lib/module-guard";
@@ -13,7 +13,7 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
   const ctx = await requireModule(orgSlug, "purchases");
   const { locale, t } = await getT();
   const biz = businessConfig(ctx.businessType);
-  const supabase = await createClient();
+  const supabase = await createOrgClient(ctx.org.id);
   const can = (p: string) => ctx.permissions.has(p);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
   const todayIso = today(ctx.timezone);

@@ -1,6 +1,6 @@
 import { revalidatePath } from "next/cache";
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { mapDbError } from "@/lib/db-errors";
 import { ReadError } from "@/lib/xlsx-read";
@@ -55,7 +55,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ org
   if (!parsed.rows.length) return json({ ok: false, error: importErrorText("empty") }, 400);
 
   // What already exists is skipped (importing the same file twice adds nothing twice).
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   const names = new Set<string>(), skus = new Set<string>();
   for (let from = 0; ; from += 1000) {
     const cols = kind === "products" ? "name, sku" : "name";

@@ -1,6 +1,6 @@
 import { getT } from "@/i18n/server";
 import { formatDate, formatMoney, formatNumber, type Locale } from "@/i18n";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/form";
 import { Card } from "@/components/ui";
 import { cancelRecord } from "@/app/business-actions";
@@ -53,7 +53,7 @@ function describe(kind: CancelKind, d: Details, locale: Locale) {
 /** History of what was cancelled, so a cancellation never silently disappears. */
 export async function CancelHistory({ orgId, kinds, currency, limit = 10 }: { orgId: string; kinds: CancelKind[]; currency: string; limit?: number }) {
   const { locale, t } = await getT();
-  const s = await createClient();
+  const s = await createOrgClient(orgId);
   const { data } = await s.rpc("cancellation_history", { p_org: orgId, p_kinds: kinds, p_limit: limit });
   const rows = (data ?? []) as { id: number; kind: CancelKind; cancelled_at: string; details: Details }[];
   if (rows.length === 0) return null;

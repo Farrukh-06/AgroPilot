@@ -1,5 +1,5 @@
 import { getOrgContext } from "@/lib/org-context";
-import { createClient } from "@/lib/supabase/server";
+import { createOrgClient } from "@/lib/supabase/server";
 import { visibleModules } from "@/config/modules";
 import { exportByKey, exportGate } from "@/lib/exports";
 import { PARTY, loadPartyLedger } from "@/lib/debts";
@@ -23,7 +23,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ orgS
   if (!allowed) return new Response("Forbidden", { status: 403 });
 
   const k = PARTY[kind];
-  const s = await createClient();
+  const s = await createOrgClient(ctx.org.id);
   const [{ data: party }, { data: org }] = await Promise.all([
     s.from(k.view).select("id,name,phone,address,outstanding_amount,overdue_amount,next_due_date").eq("id", id).maybeSingle(),
     s.from("organizations").select("contact_phone,contact_email").eq("id", ctx.org.id).maybeSingle(),
