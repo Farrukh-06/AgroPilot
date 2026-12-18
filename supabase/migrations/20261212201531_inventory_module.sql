@@ -1,4 +1,4 @@
--- ============ Inventory module additions ============
+
 alter type public.movement_type add value if not exists 'transfer_out';
 alter type public.movement_type add value if not exists 'transfer_in';
 alter type public.movement_type add value if not exists 'adjustment_in';
@@ -6,7 +6,6 @@ alter type public.movement_type add value if not exists 'adjustment_in';
 alter table public.stock_movements add column transfer_id uuid;
 create index on public.stock_movements (organization_id, transfer_id) where transfer_id is not null;
 
--- duplicate-submission protection: one key per user action, unique per organization
 create table public.request_keys (
   organization_id uuid not null references public.organizations(id) on delete cascade,
   key uuid not null,
@@ -19,7 +18,6 @@ create policy request_keys_sel on public.request_keys for select to authenticate
 create policy request_keys_ins on public.request_keys for insert to authenticated with check (private.is_org_member(organization_id));
 create policy request_keys_del on public.request_keys for delete to authenticated using (private.is_org_member(organization_id));
 
--- ---------- transfer between warehouses (value-neutral, FEFO, atomic) ----------
 create function public.transfer_stock(
   p_org uuid, p_product uuid, p_from uuid, p_to uuid, p_batch uuid, p_qty numeric, p_date date, p_notes text default null
 ) returns uuid language plpgsql security definer set search_path = '' as $$
@@ -80,7 +78,6 @@ begin
   return v_tid;
 end $$;
 
--- ---------- stock adjustment: increase (decrease = write_off via record_stock_out) ----------
 create function public.record_adjustment_in(
   p_org uuid, p_product uuid, p_warehouse uuid, p_qty numeric, p_unit_cost numeric,
   p_batch_no text, p_expiry date, p_date date, p_notes text default null
@@ -99,7 +96,6 @@ begin
   return v_batch;
 end $$;
 
--- ---------- inventory trend (monthly closing value, stock in / out) ----------
 create function public.inventory_trend(p_org uuid, p_months int default 6) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare v_n int := greatest(1, least(coalesce(p_months, 6), 24)); v jsonb;
@@ -125,7 +121,6 @@ grant execute on function public.transfer_stock(uuid,uuid,uuid,uuid,uuid,numeric
 grant execute on function public.record_adjustment_in(uuid,uuid,uuid,numeric,numeric,text,date,date,text) to authenticated;
 grant execute on function public.inventory_trend(uuid,int) to authenticated;
 
--- ---------- monthly report: roll-forward now includes stock-adjustment increases ----------
 create or replace function public.monthly_report(p_org uuid, p_month date) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare

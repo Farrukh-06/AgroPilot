@@ -1,10 +1,3 @@
--- Fixes after the onboarding launch:
---   1. One organization per owner: create_organization is internal only and start_onboarding
---      refuses to create a second organization.
---   2. Harvests can be posted into stock (product + warehouse) through record_harvest.
---   3. Organization settings RPC and team management (member list, invitation links).
-
--- 1. Duplicate organizations ---------------------------------------------------------------
 revoke execute on function public.create_organization(text, text, text, text, text, activity_type[], text, text) from public, anon, authenticated;
 
 create or replace function public.start_onboarding(
@@ -30,7 +23,6 @@ begin
    order by o.created_at desc limit 1;
 
   if v_org is null then
-    -- A user who already belongs to a set-up organization (own or invited) does not get another one.
     if exists (
       select 1 from public.organization_members m
         left join public.organization_profiles p on p.organization_id = m.organization_id
@@ -63,7 +55,6 @@ begin
   return jsonb_build_object('id', v_org, 'slug', v_slug);
 end $$;
 
--- 2. Harvest -> stock --------------------------------------------------------------------------
 alter table public.harvests
   add column if not exists product_id uuid,
   add column if not exists warehouse_id uuid,
@@ -76,7 +67,6 @@ alter table public.harvests
 create index if not exists harvests_product_idx on public.harvests (product_id) where product_id is not null;
 create index if not exists harvests_warehouse_idx on public.harvests (warehouse_id) where warehouse_id is not null;
 
--- A harvest that put goods into stock can no longer be deleted (stock would no longer match).
 drop policy if exists harvests_del on public.harvests;
 create policy harvests_del on public.harvests for delete to authenticated
   using (private.has_permission(organization_id, 'production.write') and not posted_to_stock);
@@ -97,7 +87,6 @@ begin
 
   if p_product is not null then
     if not private.has_permission(p_org, 'inventory.write') then raise exception 'Not allowed'; end if;
-    -- Stock is kept in the product's own unit.
     select unit into v_unit from public.products where id = p_product and organization_id = p_org;
     if not found then raise exception 'Product not found'; end if;
     v_batch := private.apply_stock_in(p_org, p_product, p_warehouse, p_qty, coalesce(p_unit_cost, 0),
@@ -121,7 +110,6 @@ end $$;
 revoke execute on function public.record_harvest(uuid, uuid, date, numeric, text, text, uuid, uuid, numeric) from public, anon;
 grant execute on function public.record_harvest(uuid, uuid, date, numeric, text, text, uuid, uuid, numeric) to authenticated;
 
--- 3. Settings ----------------------------------------------------------------------------------
 create or replace function public.update_organization_settings(
   p_org uuid, p_name text, p_country text, p_region text, p_city text, p_phone text, p_email text,
   p_currency text, p_timezone text, p_business_type activity_type, p_details jsonb)
@@ -159,7 +147,6 @@ end $$;
 revoke execute on function public.update_organization_settings(uuid, text, text, text, text, text, text, text, text, activity_type, jsonb) from public, anon;
 grant execute on function public.update_organization_settings(uuid, text, text, text, text, text, text, text, text, activity_type, jsonb) to authenticated;
 
--- Member list with e-mail addresses (auth.users is not readable by clients).
 create or replace function public.list_members(p_org uuid)
 returns table (user_id uuid, email text, full_name text, role_key text, role_name text, joined_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
@@ -178,7 +165,6 @@ end $$;
 revoke execute on function public.list_members(uuid) from public, anon;
 grant execute on function public.list_members(uuid) to authenticated;
 
--- Invitation links.
 create table if not exists public.organization_invitations (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations (id) on delete cascade,
@@ -229,7 +215,6 @@ begin
    where id = p_id and organization_id = p_org and accepted_at is null and revoked_at is null;
 end $$;
 
--- What the invitation page shows before accepting. Only reveals the organization name and role.
 create or replace function public.get_invitation(p_token text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare v jsonb;

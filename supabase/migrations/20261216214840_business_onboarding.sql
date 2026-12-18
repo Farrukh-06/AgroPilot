@@ -1,8 +1,4 @@
 -- ============ Business-type onboarding, production tracking and product attributes ============
--- Adds a per-organization business profile (type + onboarding answers), resumable two-step onboarding,
--- production sites (on cost_centers), crop cycles, harvests and type-specific product attributes.
-
--- ---------- permissions for production data ----------
 insert into public.permissions (key, description) values
   ('production.read', 'View production sites, crops and harvests'),
   ('production.write', 'Manage production sites, crops and harvests')
@@ -14,7 +10,6 @@ where p.key in ('production.read', 'production.write')
   and (r.key in ('owner', 'admin', 'manager', 'staff') or (r.key = 'viewer' and p.key = 'production.read'))
 on conflict do nothing;
 
--- ---------- organization business profile ----------
 create table public.organization_profiles (
   organization_id uuid primary key references public.organizations(id) on delete cascade,
   business_type public.activity_type not null,
@@ -31,9 +26,7 @@ alter table public.organization_profiles enable row level security;
 grant select on public.organization_profiles to authenticated;
 create policy organization_profiles_select on public.organization_profiles for select to authenticated
   using (private.is_org_member(organization_id));
--- Writes go through start_onboarding / complete_onboarding only.
 
--- Existing organizations: their first activity becomes the business type; they are already set up.
 insert into public.organization_profiles (organization_id, business_type, onboarding_completed_at)
 select o.id,
        coalesce((select a.activity from public.organization_activities a where a.organization_id = o.id order by a.created_at, a.activity limit 1), 'other'),
@@ -41,12 +34,10 @@ select o.id,
 from public.organizations o
 on conflict (organization_id) do nothing;
 
--- ---------- product attributes (seed variety, active ingredient, ...) ----------
 alter table public.products add column attributes jsonb not null default '{}'::jsonb
   check (jsonb_typeof(attributes) = 'object' and pg_column_size(attributes) < 4000);
 grant insert (attributes), update (attributes) on public.products to authenticated;
 
--- ---------- production sites = cost centers of type greenhouse/farm ----------
 alter table public.cost_centers
   add column area numeric(14,2) check (area >= 0),
   add column area_unit text check (area_unit in ('m2', 'ha', 'sot')),
@@ -58,7 +49,6 @@ create policy cost_centers_upd_production on public.cost_centers for update to a
   using (type in ('greenhouse', 'farm') and private.has_permission(organization_id, 'production.write'))
   with check (type in ('greenhouse', 'farm') and private.has_permission(organization_id, 'production.write'));
 
--- ---------- crop cycles ----------
 create type public.crop_stage as enum
   ('planned', 'sowing', 'seedling', 'vegetative', 'flowering', 'fruiting', 'harvesting', 'completed');
 
@@ -117,7 +107,6 @@ create policy harvests_select on public.harvests for select to authenticated usi
 create policy harvests_ins on public.harvests for insert to authenticated with check (private.has_permission(organization_id, 'production.write'));
 create policy harvests_del on public.harvests for delete to authenticated using (private.has_permission(organization_id, 'production.write'));
 
--- ---------- step 1: create (or update while unfinished) the organization ----------
 create function public.start_onboarding(
   p_business_type public.activity_type, p_name text, p_country text, p_region text, p_city text,
   p_phone text, p_currency text default 'AZN', p_locale text default 'az'
@@ -133,7 +122,6 @@ begin
   if p_business_type is null then raise exception 'Select a business type'; end if;
   if p_region is not null and char_length(trim(p_region)) > 80 then raise exception 'Region is too long'; end if;
 
-  -- Resume: an organization this user owns whose onboarding is not finished yet.
   select o.id, o.slug into v_org, v_slug
     from public.organizations o
     join public.organization_profiles p on p.organization_id = o.id
@@ -168,7 +156,6 @@ begin
   return jsonb_build_object('id', v_org, 'slug', v_slug);
 end $$;
 
--- ---------- step 2: save type-specific answers and set the workspace up ----------
 create function public.complete_onboarding(
   p_org uuid, p_details jsonb, p_categories text[], p_warehouse text, p_site_count int, p_site_area numeric
 ) returns jsonb
@@ -196,7 +183,6 @@ begin
 
   update public.organization_profiles set details = p_details, onboarding_completed_at = now() where organization_id = p_org;
 
-  -- product categories chosen during onboarding
   if p_categories is not null then
     foreach v_cat in array p_categories[1:30] loop
       v_cat := trim(v_cat);
@@ -206,13 +192,11 @@ begin
     end loop;
   end if;
 
-  -- main warehouse
   if char_length(trim(coalesce(p_warehouse, ''))) between 1 and 80
      and not exists (select 1 from public.warehouses where organization_id = p_org) then
     insert into public.warehouses (organization_id, name) values (p_org, trim(p_warehouse));
   end if;
 
-  -- greenhouses / fields as production sites
   if v_type in ('greenhouse', 'farm') and v_n > 0 and not exists (
        select 1 from public.cost_centers where organization_id = p_org and type::text = v_type::text) then
     v_unit := case when v_type = 'greenhouse' then 'm2' else 'ha' end;

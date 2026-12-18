@@ -1,10 +1,3 @@
--- Debt tracking (receivables from customers, payables to suppliers).
---   * sales.due_date: when a credit sale should be paid
---   * is_opening: debts carried over from before AgroPilot (no items, no stock, no revenue)
---   * receive_customer_payment / pay_supplier: one lump sum, settled against the oldest open debts first
---   * add_opening_debt: enter existing notebook debts
---   * customer_balances / supplier_balances: one row per contact with totals, open and overdue amounts
-
 alter table public.sales add column if not exists due_date date;
 alter table public.sales add column if not exists is_opening boolean not null default false;
 alter table public.purchases add column if not exists is_opening boolean not null default false;
@@ -16,7 +9,6 @@ create index if not exists payments_purchase_idx on public.payments (purchase_id
 create index if not exists sales_customer_idx on public.sales (customer_id) where customer_id is not null;
 create index if not exists purchases_supplier_idx on public.purchases (supplier_id);
 
--- Balances per document (new columns appended, existing ones unchanged).
 create or replace view public.sale_balances with (security_invoker = true) as
 select id, organization_id, customer_id, sale_date, total_amount, cogs_total,
        coalesce((select sum(x.amount) from public.payments x where x.sale_id = s.id), 0) as paid_amount,
@@ -31,7 +23,6 @@ select id, organization_id, supplier_id, purchase_date, due_date, total_amount,
        is_opening
   from public.purchases p;
 
--- Today in the organization's time zone (default Asia/Baku).
 create or replace function private.org_today(p_org uuid)
 returns date language sql stable security definer set search_path = '' as $$
   select (now() at time zone coalesce((select timezone from public.organization_settings where organization_id = p_org), 'Asia/Baku'))::date;
@@ -69,7 +60,6 @@ select s.id, s.organization_id, s.name, s.phone, s.email, s.address, s.notes, s.
 grant select on public.sale_balances, public.purchase_balances, public.customer_balances, public.supplier_balances to authenticated;
 revoke all on public.customer_balances, public.supplier_balances from anon;
 
--- create_sale: optional due date; a sale that is not fully paid must name the customer who owes it.
 drop function if exists public.create_sale(uuid, uuid, date, jsonb, numeric, public.payment_method, text);
 create function public.create_sale(p_org uuid, p_customer uuid, p_date date, p_items jsonb, p_paid numeric default 0,
   p_method public.payment_method default 'cash', p_notes text default null, p_due date default null)
@@ -119,7 +109,6 @@ end $$;
 revoke execute on function public.create_sale(uuid, uuid, date, jsonb, numeric, public.payment_method, text, date) from public, anon;
 grant execute on function public.create_sale(uuid, uuid, date, jsonb, numeric, public.payment_method, text, date) to authenticated;
 
--- Debts from before AgroPilot: a document without items (no stock movement, no revenue).
 create or replace function public.add_opening_debt(p_org uuid, p_party_kind text, p_party uuid, p_amount numeric,
   p_date date, p_due date default null, p_notes text default null)
 returns uuid language plpgsql security definer set search_path = '' as $$
@@ -149,7 +138,6 @@ begin
   return v_id;
 end $$;
 
--- One payment from a customer, settled against their oldest open debts first.
 create or replace function public.receive_customer_payment(p_org uuid, p_customer uuid, p_amount numeric, p_date date,
   p_method public.payment_method default 'cash', p_notes text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -181,7 +169,6 @@ begin
   return jsonb_build_object('documents', v_n, 'remaining_debt', v_open - p_amount);
 end $$;
 
--- One payment to a supplier, settled against the oldest open purchases first.
 create or replace function public.pay_supplier(p_org uuid, p_supplier uuid, p_amount numeric, p_date date,
   p_method public.payment_method default 'cash', p_notes text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$

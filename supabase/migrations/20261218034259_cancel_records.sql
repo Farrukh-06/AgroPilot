@@ -1,20 +1,7 @@
--- Cancelling records entered by mistake.
--- A cancelled record is removed together with everything it caused (stock, income, debt, payments) and
--- the cancellation is kept in audit_logs (action '<kind>.cancelled') with a snapshot, shown as history.
---
--- Stock is valued at moving average cost per product (products.inventory_value = sum of its movements).
--- * Stock that left (sale, consumption, write-off) is put back with exactly the value it took out.
--- * Stock that came in (purchase, opening stock, correction) can only be taken back while nothing of that
---   product has left since; otherwise the remaining stock's average cost would be wrong. err.cancel_stock_used.
-
--- ---------- helpers ----------
-
-/** Puts back stock that a sale / consumption / write-off took out, then deletes those movements. */
 create or replace function private.undo_stock_out(p_org uuid, p_ids uuid[])
 returns void language plpgsql security definer set search_path = '' as $$
 declare m record;
 begin
-  -- lock products first, in a fixed order
   perform 1 from public.products where organization_id = p_org
      and id in (select product_id from public.stock_movements where id = any(p_ids)) order by id for update;
   for m in select * from public.stock_movements where organization_id = p_org and id = any(p_ids) loop
@@ -26,7 +13,6 @@ begin
   delete from public.stock_movements where organization_id = p_org and id = any(p_ids);
 end $$;
 
-/** Takes back stock that came in (purchase, opening, correction), then deletes those movements. */
 create or replace function private.undo_stock_in(p_org uuid, p_ids uuid[])
 returns void language plpgsql security definer set search_path = '' as $$
 declare m record; v_avail numeric;
@@ -35,7 +21,6 @@ begin
      and id in (select product_id from public.stock_movements where id = any(p_ids)) order by id for update;
   for m in select * from public.stock_movements where organization_id = p_org and id = any(p_ids) order by created_at, id loop
     if m.quantity <= 0 then raise exception 'err.generic'; end if;
-    -- Something of this product was sold, used or written off afterwards: its cost already included these units.
     perform 1 from public.stock_movements o
      where o.organization_id = p_org and o.product_id = m.product_id and o.quantity < 0
        and o.movement_type <> 'transfer_out' and o.created_at > m.created_at;
@@ -52,13 +37,6 @@ end $$;
 revoke all on function private.undo_stock_out(uuid, uuid[]) from public, anon, authenticated;
 revoke all on function private.undo_stock_in(uuid, uuid[]) from public, anon, authenticated;
 
--- ---------- the one entry point ----------
-
-/**
- * Cancels one record. p_kind: sale | purchase | payment | expense | transfer | stock_in.
- * p_id: the sale / purchase / expense id, any payment row of the payment, the transfer id,
- * or the stock movement id (opening stock or correction).
- */
 create or replace function public.cancel_record(p_org uuid, p_kind text, p_id uuid)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -71,7 +49,6 @@ begin
     perform private.require_perm(p_org, 'sales.write');
     select * into s from public.sales where id = p_id and organization_id = p_org for update;
     if not found then raise exception 'err.not_found'; end if;
-    -- Payments made later (not with the sale itself) may also cover other sales: cancel those first.
     perform 1 from public.payments where sale_id = s.id and created_at <> s.created_at;
     if found then raise exception 'err.cancel_has_payments'; end if;
     select name into v_name from public.customers where id = s.customer_id;
@@ -107,10 +84,8 @@ begin
     if x.kind = 'customer_receipt' then
       if not (private.has_permission(p_org, 'sales.write') or private.has_permission(p_org, 'finance.write')) then raise exception 'Not allowed'; end if;
       select customer_id into v_party from public.sales where id = x.sale_id;
-      -- A walk-in sale is always paid in full: cancel the sale instead.
       if v_party is null then raise exception 'err.cancel_walkin_payment'; end if;
       select name into v_name from public.customers where id = v_party;
-      -- One lump-sum payment is stored as one row per settled sale: cancel all of them together.
       select array_agg(y.id), sum(y.amount) into v_ids, v_amount from public.payments y join public.sales sa on sa.id = y.sale_id
        where y.organization_id = p_org and y.kind = x.kind and y.created_at = x.created_at and y.paid_on = x.paid_on
          and y.method = x.method and y.notes is not distinct from x.notes and y.created_by is not distinct from x.created_by
@@ -150,7 +125,6 @@ begin
        and id in (select product_id from public.stock_movements where transfer_id = p_id and organization_id = p_org) order by id for update;
     select array_agg(id) into v_ids from public.stock_movements where transfer_id = p_id and organization_id = p_org;
     if v_ids is null then raise exception 'err.not_found'; end if;
-    -- The moved stock must still be in the receiving warehouse.
     for m in select * from public.stock_movements where id = any(v_ids) and movement_type = 'transfer_in' loop
       update public.stock_batches set qty_on_hand = qty_on_hand - m.quantity where id = m.batch_id and qty_on_hand >= m.quantity;
       if not found then raise exception 'err.cancel_stock_used'; end if;
@@ -170,7 +144,6 @@ begin
     perform private.require_perm(p_org, 'inventory.write');
     select * into m from public.stock_movements where id = p_id and organization_id = p_org;
     if not found or m.movement_type not in ('opening', 'adjustment_in') or m.purchase_id is not null then raise exception 'err.not_found'; end if;
-    -- Harvests are posted as corrections into an "H-<date>" batch; those are managed from the crops page.
     perform 1 from public.harvests h where h.organization_id = p_org and h.batch_id = m.batch_id and h.posted_to_stock;
     if found then raise exception 'err.cancel_harvest'; end if;
     select jsonb_build_object('date', m.movement_date, 'product', pr.name, 'unit', pr.unit, 'qty', m.quantity, 'amount', m.total_value,
@@ -191,7 +164,6 @@ end $$;
 revoke all on function public.cancel_record(uuid, text, uuid) from public, anon;
 grant execute on function public.cancel_record(uuid, text, uuid) to authenticated;
 
-/** Recent cancellations of the given kinds that the signed-in user may see. */
 create or replace function public.cancellation_history(p_org uuid, p_kinds text[], p_limit int default 20)
 returns table (id bigint, kind text, record_id uuid, cancelled_at timestamptz, details jsonb)
 language sql stable security definer set search_path = '' as $$

@@ -44,7 +44,6 @@ drop policy if exists billing_payments_sel on public.billing_payments;
 create policy billing_payments_sel on public.billing_payments for select to authenticated
   using (private.has_permission(organization_id, 'org.manage'));
 
--- Platform-wide settings (payment instructions shown to businesses).
 create table if not exists private.platform_settings (
   key text primary key,
   value jsonb not null,
@@ -55,7 +54,6 @@ insert into private.platform_settings (key, value) values
   ('billing', jsonb_build_object('phone', '', 'instructions', 'Ödəniş üçün bizimlə əlaqə saxlayın.'))
 on conflict do nothing;
 
--- New businesses: 14-day trial.
 create or replace function private.create_subscription() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -68,12 +66,10 @@ drop trigger if exists organizations_subscription on public.organizations;
 create trigger organizations_subscription after insert on public.organizations
   for each row execute function private.create_subscription();
 
--- Existing businesses: a fresh 14-day trial from today.
 insert into public.organization_subscriptions (organization_id, trial_ends_on)
 select id, (now() at time zone 'Asia/Baku')::date + 14 from public.organizations
 on conflict do nothing;
 
--- ---------- for businesses ----------
 create or replace function public.billing_contact() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select value from private.platform_settings where key = 'billing' and auth.uid() is not null;
@@ -81,7 +77,6 @@ $$;
 revoke all on function public.billing_contact() from public, anon;
 grant execute on function public.billing_contact() to authenticated;
 
--- ---------- for platform admins ----------
 create or replace function private.require_platform_admin() returns uuid
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -109,7 +104,7 @@ begin
         'total_paid', coalesce((select sum(b.amount) from public.billing_payments b where b.organization_id = o.id), 0),
         'payments', coalesce((select jsonb_agg(jsonb_build_object('id', b.id, 'amount', b.amount, 'paid_on', b.paid_on, 'months', b.months,
                         'plan', b.plan, 'period_from', b.period_from, 'period_to', b.period_to, 'method', b.method, 'note', b.note, 'created_at', b.created_at)
-                        order by b.created_at desc, b.period_to desc)
+                        order by b.created_at desc)
                       from public.billing_payments b where b.organization_id = o.id), '[]'::jsonb)
       ) order by o.created_at desc)
         from public.organizations o
@@ -138,8 +133,6 @@ begin
           jsonb_build_object('plan', p_plan, 'price', p_price, 'trial_ends_on', p_trial_ends_on, 'paid_until', p_paid_until));
 end $$;
 
--- A payment covers `months` months starting the day after the current paid / trial period ends
--- (or from the payment date if that period already ended).
 create or replace function public.admin_record_billing_payment(p_org uuid, p_amount numeric, p_months int, p_paid_on date,
   p_plan text, p_method text default 'bank', p_note text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -172,7 +165,6 @@ begin
   return jsonb_build_object('id', v_id, 'period_from', v_from, 'period_to', v_to);
 end $$;
 
--- Undo a mistaken entry: only the latest payment of a business, restoring the previous paid-until date and plan.
 create or replace function public.admin_delete_billing_payment(p_id uuid)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_user uuid; b public.billing_payments;
@@ -181,8 +173,7 @@ begin
   select * into b from public.billing_payments where id = p_id;
   if not found then raise exception 'Not found'; end if;
   perform 1 from public.organization_subscriptions where organization_id = b.organization_id for update;
-  if exists (select 1 from public.billing_payments x where x.organization_id = b.organization_id and x.id <> b.id
-               and (x.period_to > b.period_to or x.created_at > b.created_at)) then
+  if exists (select 1 from public.billing_payments x where x.organization_id = b.organization_id and x.created_at > b.created_at) then
     raise exception 'Only the latest payment can be deleted';
   end if;
   delete from public.billing_payments where id = p_id;

@@ -1,6 +1,3 @@
--- Greenhouse: spraying log (dərmanlama jurnalı) and cost per kg (maya dəyəri) per crop cycle.
-
--- ---------------------------------------------------------------- spraying log
 create table public.crop_treatments (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -15,7 +12,6 @@ create table public.crop_treatments (
   dose_unit text check (length(dose_unit) <= 20),
   quantity_used numeric check (quantity_used is null or quantity_used > 0),
   phi_days integer not null default 0 check (phi_days between 0 and 365),
-  -- First day the crop may be harvested again (pre-harvest interval).
   safe_harvest_on date generated always as (treated_on + phi_days) stored,
   operator text check (length(operator) <= 80),
   notes text check (length(notes) <= 500),
@@ -32,7 +28,6 @@ create index crop_treatments_expense on public.crop_treatments (expense_id);
 alter table public.crop_treatments enable row level security;
 create policy crop_treatments_select on public.crop_treatments for select to authenticated
   using (private.has_permission(organization_id, 'production.read'));
--- Writes go through record_treatment / delete_treatment only.
 revoke all on public.crop_treatments from anon, authenticated;
 grant select on public.crop_treatments to authenticated;
 
@@ -61,7 +56,6 @@ begin
   v_phi := coalesce(v_phi, 0);
   if v_phi < 0 or v_phi > 365 then raise exception 'err.number'; end if;
 
-  -- Taking the product from stock books it as this greenhouse's input cost.
   if coalesce(p_qty, 0) > 0 then
     if p_product is null or p_warehouse is null then raise exception 'err.treatment_stock_pair'; end if;
     select (public.record_stock_out(p_org, p_product, p_warehouse, null, p_qty, p_date, 'consumption', c.cost_center_id,
@@ -84,7 +78,6 @@ begin
   perform private.require_perm(p_org, 'production.write');
   select id, expense_id into t from public.crop_treatments where id = p_id and organization_id = p_org for update;
   if not found then raise exception 'err.not_found'; end if;
-  -- Put the product back in stock and remove its cost (checks inventory rights itself).
   if t.expense_id is not null then perform public.cancel_record(p_org, 'expense', t.expense_id); end if;
   delete from public.crop_treatments where id = p_id;
   return jsonb_build_object('ok', true);
@@ -95,8 +88,6 @@ revoke all on function public.delete_treatment(uuid, uuid) from public, anon;
 grant execute on function public.record_treatment(uuid, uuid, date, uuid, text, text, text, numeric, text, numeric, uuid, integer, text, text) to authenticated;
 grant execute on function public.delete_treatment(uuid, uuid) to authenticated;
 
--- ---------------------------------------------------------------- cost per kg
--- Harvest units that convert to kilograms.
 create or replace function private.kg_factor(p_unit text) returns numeric
 language sql immutable set search_path = '' as $$
   select case lower(trim(coalesce(p_unit, '')))
@@ -107,12 +98,6 @@ language sql immutable set search_path = '' as $$
     else null end
 $$;
 
--- Cost per kg for every crop cycle of an organization.
--- * A cycle runs from planting to its last harvest (or today while it is not completed).
--- * Costs booked to a greenhouse go to the cycles growing there in that month, by area x days grown.
--- * General costs (no greenhouse: salaries, rent, transport...) go to every cycle growing in that month, the same way.
---   Stock written off as loss is not a growing cost and is left out.
--- * Average selling price: sales of the products the harvest was posted to, from planting to 30 days after the last harvest.
 create or replace function public.crop_cost_report(p_org uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare v jsonb;
@@ -134,24 +119,17 @@ begin
   exp as (
     select id, amount, expense_date, cost_center_id, category from public.expenses where organization_id = p_org
   ),
-  -- Bills and salaries cover a month, so a cost is shared among the cycles growing in that calendar month,
-  -- weighted by area x days grown in that month.
-  emonth as (
-    select e.*, date_trunc('month', e.expense_date)::date m0, (date_trunc('month', e.expense_date) + interval '1 month - 1 day')::date m1 from exp e
-  ),
-  wt as (
-    select e.id expense_id, y.id cycle_id, y.cost_center_id,
-           y.w * (least(y.d1, e.m1) - greatest(y.d0, e.m0) + 1) weight
-      from emonth e join cyc y on y.d0 <= e.m1 and y.d1 >= e.m0 and y.d0 <= y.d1
-  ),
   direct_alloc as (
-    select w.cycle_id, e.id expense_id, e.category, e.amount * w.weight / sum(w.weight) over (partition by e.id) amt
-      from emonth e join wt w on w.expense_id = e.id and w.cost_center_id = e.cost_center_id
+    select y.id cycle_id, e.id expense_id, e.amount * y.w / tot.w amt
+      from exp e
+      join cyc y on y.cost_center_id = e.cost_center_id and e.expense_date between y.d0 and y.d1
+      cross join lateral (select sum(z.w) w from cyc z where z.cost_center_id = e.cost_center_id and e.expense_date between z.d0 and z.d1) tot
   ),
   shared_alloc as (
-    select w.cycle_id, e.id expense_id, e.category, e.amount * w.weight / sum(w.weight) over (partition by e.id) amt
-      from emonth e join wt w on w.expense_id = e.id
-     where e.cost_center_id is null and e.category <> 'inventory_loss'
+    select y.id cycle_id, e.id expense_id, e.amount * y.w / tot.w amt
+      from exp e
+      join cyc y on e.cost_center_id is null and e.category <> 'inventory_loss' and e.expense_date between y.d0 and y.d1
+      cross join lateral (select sum(z.w) w from cyc z where e.expense_date between z.d0 and z.d1) tot
   ),
   harv as (
     select h.crop_cycle_id,
@@ -172,17 +150,12 @@ begin
     select y.id, y.cost_center_id, y.crop, y.variety, y.stage, y.area, y.planted_on, y.d0, y.d1, y.expected_yield, y.yield_unit,
            coalesce((select sum(amt) from direct_alloc d where d.cycle_id = y.id), 0) direct_cost,
            coalesce((select sum(amt) from shared_alloc d where d.cycle_id = y.id), 0) shared_cost,
-           (select jsonb_object_agg(category, amt) from (
-              select category, sum(amt) amt from (select category, amt from direct_alloc where cycle_id = y.id
-                                                  union all select category, amt from shared_alloc where cycle_id = y.id) a
-               group by category) b) by_category,
            coalesce(hv.kg, 0) kg, hv.other,
            case when pc.kg_sold > 0 then pc.revenue / pc.kg_sold end avg_price, pc.kg_sold
       from cyc y left join harv hv on hv.crop_cycle_id = y.id left join price pc on pc.cycle_id = y.id
   )
   select jsonb_build_object(
     'cycles', coalesce((select jsonb_agg(to_jsonb(r) order by r.d0 desc) from rows r), '[]'::jsonb),
-    -- Costs that fell on no growing cycle (a greenhouse standing empty between crops, or no crop at all).
     'unallocated_direct', coalesce((select sum(e.amount) from exp e where e.cost_center_id is not null
                                      and not exists (select 1 from direct_alloc d where d.expense_id = e.id)), 0),
     'unallocated_shared', coalesce((select sum(e.amount) from exp e where e.cost_center_id is null and e.category <> 'inventory_loss'

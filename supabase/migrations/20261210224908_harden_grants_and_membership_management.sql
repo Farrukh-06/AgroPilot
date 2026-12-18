@@ -1,4 +1,5 @@
--- 1. Least-privilege table grants
+
+-- ===== 1. Least-privilege table grants (RLS is the 2nd layer, not the only one) =====
 revoke all on all tables in schema public from anon, authenticated;
 alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
 
@@ -10,14 +11,15 @@ grant update (full_name, phone) on public.profiles to authenticated;
 grant update (name, country, city, contact_phone, contact_email) on public.organizations to authenticated;
 grant update (currency, locale, timezone) on public.organization_settings to authenticated;
 grant insert (organization_id, activity), delete on public.organization_activities to authenticated;
+-- members, audit_logs, roles, permissions: read-only from the client. Writes go through functions below.
 
--- 2. Role hierarchy helper
+-- ===== 2. Role hierarchy helper =====
 create function private.role_rank(role_key text) returns int
 language sql immutable set search_path = '' as $$
   select case role_key when 'owner' then 3 when 'admin' then 2 else 1 end;
 $$;
 
--- 3. create_organization (signature matches the app's server action)
+-- ===== 3. Hardened create_organization (same signature as the app's server action) =====
 create or replace function public.create_organization(
   p_name text, p_country text, p_city text, p_phone text, p_email text,
   p_activities public.activity_type[],
@@ -60,7 +62,7 @@ begin
   return jsonb_build_object('id', v_org, 'slug', v_slug);
 end $$;
 
--- 4. Secure membership management
+-- ===== 4. Secure membership management =====
 create function public.change_member_role(p_org uuid, p_user uuid, p_role_key text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare

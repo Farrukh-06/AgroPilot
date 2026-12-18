@@ -1,6 +1,3 @@
--- Cancelling ("Ləğv et") undoes money and stock, so only roles with finance.write
--- (owner, admin, manager) may do it. Staff can record operations but not undo them.
--- Patches the existing cancel_record body in place: one extra check right after authentication.
 do $mig$
 declare v_def text;
 begin

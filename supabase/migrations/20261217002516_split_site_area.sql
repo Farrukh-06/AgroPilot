@@ -1,5 +1,3 @@
--- Onboarding: the total area entered for greenhouses / fields is split evenly over the created sites
--- (previously only a single site got an area, so dashboards showed 0 for several sites).
 create or replace function public.complete_onboarding(
   p_org uuid, p_details jsonb, p_categories text[], p_warehouse text, p_site_count int, p_site_area numeric
 ) returns jsonb
@@ -27,7 +25,6 @@ begin
 
   update public.organization_profiles set details = p_details, onboarding_completed_at = now() where organization_id = p_org;
 
-  -- product categories chosen during onboarding
   if p_categories is not null then
     foreach v_cat in array p_categories[1:30] loop
       v_cat := trim(v_cat);
@@ -37,13 +34,11 @@ begin
     end loop;
   end if;
 
-  -- main warehouse
   if char_length(trim(coalesce(p_warehouse, ''))) between 1 and 80
      and not exists (select 1 from public.warehouses where organization_id = p_org) then
     insert into public.warehouses (organization_id, name) values (p_org, trim(p_warehouse));
   end if;
 
-  -- greenhouses / fields as production sites
   if v_type in ('greenhouse', 'farm') and v_n > 0 and not exists (
        select 1 from public.cost_centers where organization_id = p_org and type::text = v_type::text) then
     v_unit := case when v_type = 'greenhouse' then 'm2' else 'ha' end;
@@ -60,13 +55,12 @@ begin
   return jsonb_build_object('slug', v_slug);
 end $$;
 
--- Repair organizations onboarded before this fix: sites created at onboarding without an area.
 update public.cost_centers c
    set area = round((p.details->>(case when p.business_type = 'greenhouse' then 'total_area' else 'total_land' end))::numeric / n.cnt, 2)
   from public.organization_profiles p,
        lateral (select count(*) cnt from public.cost_centers x where x.organization_id = p.organization_id and x.type::text = p.business_type::text) n
  where c.organization_id = p.organization_id and c.type::text = p.business_type::text and c.area is null
    and p.business_type in ('greenhouse', 'farm')
-   and c.name ~ '^(İstixana|Sahə) [0-9]+$'  -- only the sites onboarding created
+   and c.name ~ '^(İstixana|Sahə) [0-9]+$'
    and (p.details->>(case when p.business_type = 'greenhouse' then 'total_area' else 'total_land' end)) ~ '^[0-9]+(\.[0-9]+)?$'
    and n.cnt > 0;

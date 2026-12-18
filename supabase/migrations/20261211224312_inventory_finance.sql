@@ -1,4 +1,4 @@
--- ============ Inventory & Finance ============
+
 alter table public.profiles add column locale text check (locale in ('en','az','ru'));
 grant update (locale) on public.profiles to authenticated;
 
@@ -10,7 +10,6 @@ create type public.cost_center_type as enum ('greenhouse','farm','production_cyc
 create type public.payment_kind as enum ('supplier_payment','customer_receipt');
 create type public.payment_method as enum ('cash','bank','other');
 
--- ---------- master data ----------
 create table public.product_categories (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -89,7 +88,6 @@ create table public.stock_batches (
 create index on public.stock_batches (organization_id, expiry_date);
 create trigger batches_updated before update on public.stock_batches for each row execute function private.set_updated_at();
 
--- ---------- purchases / sales / finance ----------
 create table public.purchases (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -235,7 +233,6 @@ create trigger expenses_audit after update or delete on public.expenses
 create trigger incomes_audit after update or delete on public.incomes
   for each row when (old.source_type = 'manual') execute function private.audit_row();
 
--- ---------- RLS: reads ----------
 do $$
 declare t record;
 begin
@@ -264,7 +261,6 @@ create policy payments_select on public.payments for select to authenticated
   using (private.has_permission(organization_id,'finance.read') or private.has_permission(organization_id,'purchases.read')
          or private.has_permission(organization_id,'sales.read'));
 
--- ---------- RLS: master-data writes (stock, purchases, sales, payments only via functions) ----------
 grant insert (organization_id, name), update (name), delete on public.product_categories to authenticated;
 create policy product_categories_ins on public.product_categories for insert to authenticated with check (private.has_permission(organization_id,'inventory.write'));
 create policy product_categories_upd on public.product_categories for update to authenticated using (private.has_permission(organization_id,'inventory.write')) with check (private.has_permission(organization_id,'inventory.write'));
@@ -307,7 +303,6 @@ create policy incomes_upd on public.incomes for update to authenticated
 create policy incomes_del on public.incomes for delete to authenticated
   using (source_type = 'manual' and private.has_permission(organization_id,'finance.write'));
 
--- ---------- helpers ----------
 create function private.require_perm(p_org uuid, p_perm text) returns uuid
 language plpgsql stable security definer set search_path = '' as $$
 declare v uuid := auth.uid();
@@ -398,7 +393,6 @@ begin
   return v_total;
 end $$;
 
--- ---------- public operations ----------
 create function public.record_opening_stock(
   p_org uuid, p_product uuid, p_warehouse uuid, p_qty numeric, p_unit_cost numeric,
   p_batch_no text, p_expiry date, p_date date
@@ -563,7 +557,6 @@ select s.id, s.organization_id, s.customer_id, s.sale_date, s.total_amount, s.co
 from public.sales s;
 grant select on public.purchase_balances, public.sale_balances to authenticated;
 
--- ---------- monthly report ----------
 create function public.monthly_report(p_org uuid, p_month date) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
