@@ -23,6 +23,7 @@ export function AdminBillingOrgView({ o, today, email }: { o: BillingOrg; today:
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">{o.name}</h1>
           <Badge tone={st.tone}>{st.label}</Badge>
+          <a href={`/admin/notices?org=${o.id}`} className="ml-auto rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100" data-testid="billing-notify">Ödəniş xəbərdarlığı göndər</a>
         </div>
         <p className="mt-1 text-sm text-neutral-500">
           {o.business_type ? businessConfig(o.business_type).short : "—"}{o.region ? ` · ${o.region}` : ""} · qeydiyyat {fmtDate(o.created_at)}

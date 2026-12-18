@@ -11,6 +11,8 @@ import { Card, Badge, Table, Td } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { BarChart, LineChart, Donut, Sparkline, PALETTE } from "@/components/charts";
 import { today, addDays, monthStart } from "@/lib/dates";
+import { createClient } from "@/lib/supabase/server";
+import { activeNotices, NOTICE_KINDS } from "@/lib/notices";
 
 type Report = {
   revenue: number; other_income?: number; expenses_total: number; net_operating_profit: number; closing_inventory_value: number;
@@ -33,6 +35,7 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
 
   const tz = ctx.timezone;
   const todayIso = today(tz);
+  const notices = await activeNotices(await createClient(), ctx.org.id, ctx.user.id, todayIso, can("org.manage"));
   const in30 = addDays(todayIso, 30);
   const months = Array.from({ length: 6 }, (_, i) => new Date(`${monthStart(i - 5, tz)}T00:00:00Z`));
   const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -348,6 +351,23 @@ export default async function OverviewPage({ params }: { params: Promise<{ orgSl
         </div>
         <Card title={t("dash.alerts")}>
           <div className="space-y-5">
+            {notices.length > 0 && (
+              <section data-testid="agropilot-notices">
+                <h3 className="mb-2 text-sm font-semibold text-neutral-800">AgroPilot-dan</h3>
+                <ul className="space-y-2">
+                  {notices.map((n) => (
+                    <li key={n.id} className={`rounded-lg border px-3 py-2 text-sm ${n.kind === "warning" ? "border-red-200 bg-red-50/60" : n.kind === "payment" ? "border-amber-200 bg-amber-50/60" : "border-sky-200 bg-sky-50/60"}`}>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-medium text-neutral-900">{n.title}</span>
+                        <Badge tone={NOTICE_KINDS[n.kind].tone}>{NOTICE_KINDS[n.kind].label}</Badge>
+                      </div>
+                      <p className="mt-1 whitespace-pre-line text-neutral-700">{n.body}</p>
+                      <p className="mt-1 text-xs text-neutral-500">{formatDate(n.created_at.slice(0, 10), locale)}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <AlertGroup title={t("dash.alert_low")} count={lowStock.length} visible={can("inventory.read")} tone="amber" empty={t("dash.no_alerts")}>
               {lowStock.slice(0, 5).map((p) => (
                 <AlertRow key={p.id} title={p.name} sub={t("dash.left", { qty: formatNumber(num(p.qty_on_hand), locale, 3), unit: p.unit, min: formatNumber(num(p.min_stock), locale, 3) })} />

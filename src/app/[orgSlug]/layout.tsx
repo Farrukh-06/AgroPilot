@@ -7,6 +7,8 @@ import Sidebar from "@/components/sidebar";
 import { createClient } from "@/lib/supabase/server";
 import { BillingBanner } from "@/components/billing-banner";
 import type { Subscription } from "@/lib/billing";
+import { activeNotices } from "@/lib/notices";
+import { NoticePopup } from "@/components/notice-popup";
 
 export default async function OrgLayout({ children, params }: { children: React.ReactNode; params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -25,6 +27,7 @@ export default async function OrgLayout({ children, params }: { children: React.
       : Promise.resolve({ data: null }),
   ]);
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: ctx.timezone }).format(new Date());
+  const notices = await activeNotices(supabase, ctx.org.id, ctx.user.id, today, canBill);
 
   const items = visibleModules(ctx.businessType, ctx.permissions).map((m) => ({
     key: m.key, labelKey: m.labelKey, label: moduleLabel(m, ctx.businessType, t), href: `/${ctx.org.slug}/${m.path}`, built: m.built, group: m.group,
@@ -37,6 +40,7 @@ export default async function OrgLayout({ children, params }: { children: React.
         {canBill && <BillingBanner sub={sub as Subscription | null} today={today} settingsHref={`/${ctx.org.slug}/settings#abune`} />}
         {children}
       </main>
+      {notices.some((n) => !n.read) && <NoticePopup notices={notices} payHref={`/${ctx.org.slug}/settings#abune`} />}
     </div>
   );
 }
