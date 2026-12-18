@@ -6,7 +6,7 @@ export const en = {
   "common.optional": "optional", "common.amount": "Amount", "common.quantity": "Quantity",
   "common.unit": "Unit", "common.value": "Value", "common.status": "Status", "common.actions": "Actions",
   "common.empty": "Nothing here yet.", "common.sign_out": "Sign out", "common.language": "Language",
-  "common.soon": "Soon", "common.description": "Description", "common.type": "Type", "common.yes": "Yes",
+  "common.loading": "Loading…", "common.soon": "Soon", "common.description": "Description", "common.type": "Type", "common.yes": "Yes",
   "common.no": "No", "common.select": "Select…", "common.please_wait": "Please wait…", "common.paid": "Paid",
   "common.outstanding": "Outstanding", "common.supplier": "Supplier", "common.customer": "Customer",
   "common.product": "Product", "common.warehouse": "Warehouse", "common.category": "Category",

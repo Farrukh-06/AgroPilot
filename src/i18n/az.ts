@@ -7,7 +7,7 @@ export const az: Dict = {
   "common.optional": "ixtiyari", "common.amount": "Məbləğ", "common.quantity": "Miqdar",
   "common.unit": "Ölçü vahidi", "common.value": "Dəyər", "common.status": "Status", "common.actions": "Əməliyyatlar",
   "common.empty": "Hələ heç nə yoxdur.", "common.sign_out": "Çıxış", "common.language": "Dil",
-  "common.soon": "Tezliklə", "common.description": "Təsvir", "common.type": "Növ", "common.yes": "Bəli",
+  "common.loading": "Yüklənir…", "common.soon": "Tezliklə", "common.description": "Təsvir", "common.type": "Növ", "common.yes": "Bəli",
   "common.no": "Xeyr", "common.select": "Seçin…", "common.please_wait": "Gözləyin…", "common.paid": "Ödənilib",
   "common.outstanding": "Qalıq borc", "common.supplier": "Təchizatçı", "common.customer": "Müştəri",
   "common.product": "Məhsul", "common.warehouse": "Anbar", "common.category": "Kateqoriya",

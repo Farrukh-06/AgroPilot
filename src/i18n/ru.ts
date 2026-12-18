@@ -7,7 +7,7 @@ export const ru: Dict = {
   "common.optional": "необязательно", "common.amount": "Сумма", "common.quantity": "Количество",
   "common.unit": "Ед. изм.", "common.value": "Стоимость", "common.status": "Статус", "common.actions": "Действия",
   "common.empty": "Пока ничего нет.", "common.sign_out": "Выйти", "common.language": "Язык",
-  "common.soon": "Скоро", "common.description": "Описание", "common.type": "Тип", "common.yes": "Да",
+  "common.loading": "Загрузка…", "common.soon": "Скоро", "common.description": "Описание", "common.type": "Тип", "common.yes": "Да",
   "common.no": "Нет", "common.select": "Выберите…", "common.please_wait": "Подождите…", "common.paid": "Оплачено",
   "common.outstanding": "Остаток долга", "common.supplier": "Поставщик", "common.customer": "Клиент",
   "common.product": "Товар", "common.warehouse": "Склад", "common.category": "Категория",
