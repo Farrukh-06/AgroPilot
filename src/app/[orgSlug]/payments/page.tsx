@@ -7,6 +7,7 @@ import { visibleModules } from "@/config/modules";
 import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/components/ui";
 import { num, today, type Row } from "@/lib/inventory-data";
 import { loadPayments } from "@/lib/payments";
+import { CancelButton, CancelHistory } from "@/components/cancel";
 
 const SHOW = 100;
 const PERIODS = { month: "Bu ay", "3m": "Son 3 ay", year: "Bu il" } as const;
@@ -25,6 +26,9 @@ export default async function PaymentsPage({ params, searchParams }: {
   const supabase = await createClient();
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
+  const canCancelIn = ctx.permissions.has("sales.write") || ctx.permissions.has("finance.write");
+  const canCancelOut = ctx.permissions.has("finance.write");
+  const canCancelAny = canCancelIn || canCancelOut;
   const todayIso = today(ctx.timezone);
   const monthStart = todayIso.slice(0, 8) + "01";
   const yearStart = todayIso.slice(0, 4) + "-01-01";
@@ -102,7 +106,7 @@ export default async function PaymentsPage({ params, searchParams }: {
             {(["cash", "bank", "other"] as const).map((k) => chip(method === k, href({ method: k }), t(`method.${k}`)))}
           </div>
         </div>
-        <Table head={[t("common.date"), "İstiqamət", "Kim", "Üsul", "Qeyd", t("common.amount")]}
+        <Table head={[t("common.date"), "İstiqamət", "Kim", "Üsul", "Qeyd", t("common.amount"), ...(canCancelAny ? [""] : [])]}
           empty={list.length === 0 ? "Bu seçim üzrə ödəniş yoxdur." : undefined}>
           {list.slice(0, SHOW).map((x) => {
             const h = partyHref(x.kind, x.partyId);
@@ -118,6 +122,13 @@ export default async function PaymentsPage({ params, searchParams }: {
                 <Td>{t(`method.${x.method}`)}</Td>
                 <td className="max-w-[14rem] truncate px-3 py-2 text-neutral-600">{x.notes ?? "—"}</td>
                 <Td right><span className={isIn ? "text-green-700" : "text-neutral-900"}>{isIn ? "+" : "−"}{money(x.amount)}</span></Td>
+                {canCancelAny && (
+                  <Td right>
+                    {isIn && !x.partyId
+                      ? <Link href={`/${slug}/sales`} className="whitespace-nowrap text-xs text-green-700 hover:underline">Satışdan ləğv et</Link>
+                      : (isIn ? canCancelIn : canCancelOut) && <CancelButton slug={slug} kind="payment" id={x.id} />}
+                  </Td>
+                )}
               </tr>
             );
           })}
@@ -139,6 +150,8 @@ export default async function PaymentsPage({ params, searchParams }: {
           </div>
         </Card>
       )}
+
+      <CancelHistory orgId={ctx.org.id} kinds={["payment"]} currency={ctx.currency} />
     </div>
   );
 }

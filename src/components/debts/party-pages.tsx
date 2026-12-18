@@ -12,6 +12,7 @@ import { today as todayIn, addDays } from "@/lib/dates";
 import { whatsappReminder, telLink } from "@/lib/contact-links";
 import { SharePdfButton } from "@/components/share-pdf";
 import { PARTY as K, loadPartyLedger, type PartyKind as Kind } from "@/lib/debts";
+import { CancelButton } from "@/components/cancel";
 
 
 
@@ -168,7 +169,7 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
           </Card>
         )}
         <Card title="Açıq borclar" help={open.length ? `${open.length} sənəd` : undefined}>
-          <Table head={["Tarix", "Son ödəniş", "Məbləğ", "Qalıq", ""]} empty={open.length === 0 ? "Açıq borc yoxdur." : undefined}>
+          <Table head={["Tarix", "Son ödəniş", "Məbləğ", "Qalıq", "", ...(can(k.openingPerm) ? [""] : [])]} empty={open.length === 0 ? "Açıq borc yoxdur." : undefined}>
             {open.map((d) => {
               const late = d.due_date && d.due_date < today;
               return (
@@ -178,6 +179,7 @@ export async function PartyDetail({ kind, slug, id, debtError }: { kind: Kind; s
                   <Td right>{money(num(d.total_amount))}</Td>
                   <Td right><span className="font-semibold">{money(num(d.outstanding_amount))}</span></Td>
                   <Td>{late ? <Badge tone="red">{daysBetween(d.due_date, today)} gün gecikir</Badge> : d.due_date && d.due_date <= addDays(today, 7) ? <Badge tone="amber">Yaxınlaşır</Badge> : null}</Td>
+                  {can(k.openingPerm) && <Td right><CancelButton slug={slug} kind={kind === "customer" ? "sale" : "purchase"} id={d.id} /></Td>}
                 </tr>
               );
             })}

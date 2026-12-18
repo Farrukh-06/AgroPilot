@@ -7,6 +7,7 @@ import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/compo
 import { Donut, PALETTE } from "@/components/charts";
 import { ExpenseForm } from "@/components/business-forms";
 import { num, today, type Row } from "@/lib/inventory-data";
+import { CancelButton, CancelHistory } from "@/components/cancel";
 
 export default async function ExpensesPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -15,6 +16,10 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
   const biz = businessConfig(ctx.businessType);
   const supabase = await createClient();
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
+  // Manual expenses need finance rights; stock consumption / write-offs need inventory rights.
+  const canCancel = (src: string) => src === "manual" ? ctx.permissions.has("finance.write")
+    : (src === "consumption" || src === "write_off") && ctx.permissions.has("inventory.write");
+  const anyCancel = ctx.permissions.has("finance.write") || ctx.permissions.has("inventory.write");
   const pct = (n: number) => new Intl.NumberFormat(INTL_LOCALE[locale], { style: "percent", maximumFractionDigits: 1 }).format(n);
   const todayIso = today(ctx.timezone);
   const monthStart = todayIso.slice(0, 8) + "01";
@@ -50,10 +55,10 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
         <StatCard label="Bu ay qeyd sayı" value={String(month.length)} />
       </section>
 
-      <section className="grid gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+      <section className="grid gap-4 2xl:grid-cols-3">
+        <div className="2xl:col-span-2">
           <Card title="Son xərclər" help={t("exp.help")}>
-            <Table head={[t("common.date"), t("exp.category"), ...(biz.site ? [biz.site.singular] : []), t("common.description"), t("common.amount"), t("exp.source")]} empty={exps.length === 0 ? "Bu il xərc qeyd edilməyib." : undefined}>
+            <Table head={[t("common.date"), t("exp.category"), ...(biz.site ? [biz.site.singular] : []), t("common.description"), t("common.amount"), t("exp.source"), ...(anyCancel ? [""] : [])]} empty={exps.length === 0 ? "Bu il xərc qeyd edilməyib." : undefined}>
               {exps.slice(0, 30).map((e) => (
                 <tr key={e.id} className="hover:bg-neutral-50/70">
                   <Td>{formatDate(e.expense_date, locale)}</Td>
@@ -62,6 +67,7 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
                   <td className="max-w-[16rem] truncate px-3 py-2 text-neutral-600">{e.description ?? "—"}</td>
                   <Td right>{money(num(e.amount))}</Td>
                   <Td>{e.source_type === "manual" ? <Badge>{t("exp.manual")}</Badge> : <Badge tone="green">{t("exp.auto")}</Badge>}</Td>
+                  {anyCancel && <Td right>{canCancel(e.source_type) && <CancelButton slug={ctx.org.slug} kind="expense" id={e.id} />}</Td>}
                 </tr>
               ))}
             </Table>
@@ -92,6 +98,8 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
           <ExpenseForm slug={ctx.org.slug} today={todayIso} costCenters={siteOptions} costCenterLabel={biz.site?.singular ?? t("exp.cost_center")} />
         </Card>
       )}
+
+      <CancelHistory orgId={ctx.org.id} kinds={["expense"]} currency={ctx.currency} />
     </div>
   );
 }

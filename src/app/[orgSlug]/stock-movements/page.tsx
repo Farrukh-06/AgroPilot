@@ -8,6 +8,7 @@ import { Card, Badge, Table, Td, PageTitle, ExportLink, Field, Select } from "@/
 import Pagination from "@/components/pagination";
 import { num, type Row } from "@/lib/inventory-data";
 import { today } from "@/lib/dates";
+import { CancelButton, CancelHistory, type CancelKind } from "@/components/cancel";
 
 const PAGE = 25;
 const TYPES = ["opening", "purchase_receipt", "consumption", "sale", "write_off", "transfer_out", "transfer_in", "adjustment_in"];
@@ -51,6 +52,14 @@ export default async function MovementsPage({ params, searchParams }: { params: 
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const href = (p: number) => `/${slug}/stock-movements?${new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), page: String(p) })}`;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
+  const canCancel = ctx.permissions.has("inventory.write");
+  // What "Ləğv et" on a movement row undoes. Sale / purchase rows are cancelled from their own pages.
+  const cancelOf = (m: Row): { kind: CancelKind; id: string } | null => {
+    if (m.transfer_id) return m.movement_type === "transfer_in" ? { kind: "transfer", id: m.transfer_id } : null;
+    if (m.expense_id) return { kind: "expense", id: m.expense_id };
+    if ((m.movement_type === "opening" || m.movement_type === "adjustment_in") && !m.purchase_id && !m.sale_id) return { kind: "stock_in", id: m.id };
+    return null;
+  };
 
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
@@ -69,7 +78,7 @@ export default async function MovementsPage({ params, searchParams }: { params: 
         </form>
       </Card>
       <Card>
-        <Table head={[t("common.date"), t("mov.type"), t("common.product"), t("common.warehouse"), t("mov.batch"), t("mov.qty"), t("mov.unit_cost"), t("mov.value"), t("mov.linked")]}
+        <Table head={[t("common.date"), t("mov.type"), t("common.product"), t("common.warehouse"), t("mov.qty"), t("mov.unit_cost"), t("mov.value"), t("mov.linked")]}
           empty={rows.length === 0 ? (Object.values(f).some(Boolean) ? t("mov.no_results") : t("common.empty")) : undefined}>
           {rows.map((m) => {
             const qn = num(m.quantity);
@@ -78,14 +87,17 @@ export default async function MovementsPage({ params, searchParams }: { params: 
               <tr key={m.id} className="hover:bg-neutral-50/70">
                 <Td>{formatDate(m.movement_date, locale)}</Td>
                 <Td><Badge tone={qn > 0 ? "green" : "amber"}>{t(`mov.type.${m.movement_type}`)}</Badge></Td>
-                <Td>{p ? <Link href={`/${slug}/products/${p.id}`} className="hover:text-green-700">{p.name}</Link> : "—"}</Td>
-                <Td>{wMap.get(m.warehouse_id) ?? "—"}</Td><Td>{bNo.get(m.batch_id) ?? "—"}</Td>
+                <td className="min-w-[10rem] max-w-[16rem] px-3 py-2">{p ? <Link href={`/${slug}/products/${p.id}`} className="hover:text-green-700">{p.name}</Link> : "—"}</td>
+                <Td>{wMap.get(m.warehouse_id) ?? "—"}{bNo.get(m.batch_id) && <span className="block text-xs text-neutral-500">{t("mov.batch")}: {bNo.get(m.batch_id)}</span>}</Td>
                 <Td right><span className={qn > 0 ? "text-green-700" : "text-red-600"}>{qn > 0 ? "+" : "−"}{formatNumber(Math.abs(qn), locale, 3)} {p?.unit}</span></Td>
                 <Td right>{money(num(m.unit_cost))}</Td><Td right>{money(Math.abs(num(m.total_value)))}</Td>
                 <Td>
-                  <span className="flex gap-1">
-                    {m.expense_id && <Badge>{t("mov.linked_expense")}</Badge>}{m.purchase_id && <Badge>{t("mov.linked_purchase")}</Badge>}
-                    {m.sale_id && <Badge>{t("mov.linked_sale")}</Badge>}{m.transfer_id && <Badge>{t("inv.tab_transfer")}</Badge>}
+                  <span className="flex items-center gap-1">
+                    {m.expense_id && <Badge>{t("mov.linked_expense")}</Badge>}
+                    {m.purchase_id && <Link href={`/${slug}/purchases`} title="Ləğv etmək üçün satınalmalar səhifəsinə keçin"><Badge>{t("mov.linked_purchase")}</Badge></Link>}
+                    {m.sale_id && <Link href={`/${slug}/sales`} title="Ləğv etmək üçün satışlar səhifəsinə keçin"><Badge>{t("mov.linked_sale")}</Badge></Link>}
+                    {m.transfer_id && <Badge>{t("inv.tab_transfer")}</Badge>}
+                    {canCancel && (() => { const c = cancelOf(m); return c ? <CancelButton slug={slug} kind={c.kind} id={c.id} /> : null; })()}
                   </span>
                 </Td>
               </tr>
@@ -94,6 +106,7 @@ export default async function MovementsPage({ params, searchParams }: { params: 
         </Table>
         <Pagination page={page} pages={pages} total={total} hrefFor={href} />
       </Card>
+      <CancelHistory orgId={ctx.org.id} kinds={["stock_in", "transfer", "expense", "sale", "purchase"]} currency={ctx.currency} />
     </div>
   );
 }

@@ -25,10 +25,11 @@ export function keepValues(formAction: (fd: FormData) => void) {
   };
 }
 
-type Variant = "primary" | "danger" | "outline";
+type Variant = "primary" | "danger" | "outline" | "subtle";
 const VARIANT: Record<Variant, string> = {
   primary: "min-h-11 bg-primary px-4 py-2.5 font-semibold text-white hover:brightness-95",
   danger: "bg-red-600 text-white hover:bg-red-700 px-3 py-1.5 font-medium",
+  subtle: "border border-red-200 bg-white text-red-700 hover:bg-red-50 px-2 py-0.5 !text-xs font-medium whitespace-nowrap",
   outline: "border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 px-3 py-1.5 font-medium",
 };
 
@@ -106,7 +107,7 @@ export function ActionForm({
             </button>
             <button type="button"
               onClick={() => { confirmed.current = true; dlg.current?.close(); ref.current?.requestSubmit(); }}
-              className={`min-h-11 rounded-lg px-3 py-1.5 text-sm font-semibold text-white ${variant === "danger" ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:brightness-95"}`}>
+              className={`min-h-11 rounded-lg px-3 py-1.5 text-sm font-semibold text-white ${variant === "danger" || variant === "subtle" ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:brightness-95"}`}>
               {t("common.confirm")}
             </button>
           </div>

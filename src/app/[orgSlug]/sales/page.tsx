@@ -7,6 +7,7 @@ import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/compo
 import { SaleForm, QuickCustomerForm, PaymentForm } from "@/components/business-forms";
 import { loadOperationData, num, today, type Row } from "@/lib/inventory-data";
 import { dayOffset } from "@/lib/dates";
+import { CancelButton, CancelHistory } from "@/components/cancel";
 
 export default async function SalesPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -66,10 +67,10 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
         </p>
       )}
 
-      <section className="grid gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+      <section className="grid gap-4 2xl:grid-cols-3">
+        <div className="2xl:col-span-2">
           <Card title="Son satışlar">
-            <Table head={[t("common.date"), t("common.customer"), t("common.total"), t("common.paid"), t("common.outstanding"), t("common.status")]} empty={sales.length === 0 ? "Hələ satış qeyd edilməyib." : undefined}>
+            <Table head={[t("common.date"), t("common.customer"), t("common.total"), t("common.paid"), t("common.outstanding"), t("common.status"), ...(can("sales.write") ? [""] : [])]} empty={sales.length === 0 ? "Hələ satış qeyd edilməyib." : undefined}>
               {sales.slice(0, 25).map((s) => (
                 <tr key={s.id} className="hover:bg-neutral-50/70">
                   <Td>{formatDate(s.sale_date, locale)}</Td>
@@ -78,6 +79,7 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
                   <Td right>{money(num(s.paid_amount))}</Td>
                   <Td right>{money(num(s.outstanding_amount))}</Td>
                   <Td>{num(s.outstanding_amount) <= 0 ? <Badge tone="green">{t("dash.status.paid")}</Badge> : num(s.paid_amount) > 0 ? <Badge tone="amber">{t("dash.status.partial")}</Badge> : <Badge tone="red">{t("dash.status.unpaid")}</Badge>}</Td>
+                  {can("sales.write") && <Td right><CancelButton slug={ctx.org.slug} kind="sale" id={s.id} /></Td>}
                 </tr>
               ))}
             </Table>
@@ -111,6 +113,8 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
           )}
         </section>
       )}
+
+      <CancelHistory orgId={ctx.org.id} kinds={["sale"]} currency={ctx.currency} />
     </div>
   );
 }

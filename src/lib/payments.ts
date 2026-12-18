@@ -8,6 +8,8 @@ export type PaymentRow = {
   key: string; paidOn: string; createdAt: string; kind: PaymentKind; method: string; notes: string | null; amount: number;
   /** Customer or supplier id; null for a walk-in sale paid on the spot. */
   partyId: string | null; partyName: string; docs: number;
+  /** One payment row of the group; cancelling it cancels the whole lump-sum payment. */
+  id: string;
 };
 
 const PAGE = 1000;
@@ -47,7 +49,7 @@ export async function loadPayments(s: Supa, from: string, to: string): Promise<P
     const key = `${kind}|${partyId ?? ""}|${x.created_at}|${x.paid_on}|${x.method}|${x.notes ?? ""}`;
     const cur = out.get(key);
     if (cur) { cur.amount += num(x.amount); cur.docs += 1; }
-    else out.set(key, { key, paidOn: x.paid_on, createdAt: x.created_at, kind, method: x.method, notes: x.notes ?? null, amount: num(x.amount), partyId, partyName, docs: 1 });
+    else out.set(key, { key, paidOn: x.paid_on, createdAt: x.created_at, kind, method: x.method, notes: x.notes ?? null, amount: num(x.amount), partyId, partyName, docs: 1, id: x.id });
   }
   return [...out.values()];
 }

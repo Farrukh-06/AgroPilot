@@ -6,6 +6,7 @@ import { businessConfig } from "@/config/business-types";
 import { Card, Table, Td, PageTitle, ExportLink, Badge, StatCard } from "@/components/ui";
 import { PurchaseForm, QuickSupplierForm, PaymentForm } from "@/components/business-forms";
 import { loadOperationData, num, today, type Row } from "@/lib/inventory-data";
+import { CancelButton, CancelHistory } from "@/components/cancel";
 
 export default async function PurchasesPage({ params }: { params: Promise<{ orgSlug: string }> }) {
   const { orgSlug } = await params;
@@ -39,16 +40,17 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
       </section>
 
       <Card title="Son satınalmalar">
-        <Table head={[t("common.date"), t("common.supplier"), t("pur.due"), t("common.total"), t("common.paid"), t("common.outstanding"), t("common.status")]} empty={purchases.length === 0 ? "Hələ satınalma qeyd edilməyib." : undefined}>
+        <Table head={[t("common.date"), t("common.supplier"), t("pur.due"), t("common.total"), t("common.paid"), t("common.outstanding"), t("common.status"), ...(can("purchases.write") ? [""] : [])]} empty={purchases.length === 0 ? "Hələ satınalma qeyd edilməyib." : undefined}>
           {purchases.slice(0, 25).map((p) => (
             <tr key={p.id} className="hover:bg-neutral-50/70">
               <Td>{formatDate(p.purchase_date, locale)}</Td>
-              <Td>{supName.get(p.supplier_id) ?? "—"}</Td>
+              <Td>{supName.get(p.supplier_id) ?? "—"}{p.is_opening && <span className="ml-1 text-xs text-neutral-500">(əvvəlki borc)</span>}</Td>
               <Td>{p.due_date ? formatDate(p.due_date, locale) : "—"}</Td>
               <Td right>{money(num(p.total_amount))}</Td>
               <Td right>{money(num(p.paid_amount))}</Td>
               <Td right>{money(num(p.outstanding_amount))}</Td>
               <Td>{num(p.outstanding_amount) <= 0 ? <Badge tone="green">{t("dash.status.paid")}</Badge> : p.due_date && p.due_date < todayIso ? <Badge tone="red">{t("dash.overdue")}</Badge> : num(p.paid_amount) > 0 ? <Badge tone="amber">{t("dash.status.partial")}</Badge> : <Badge tone="red">{t("dash.status.unpaid")}</Badge>}</Td>
+              {can("purchases.write") && <Td right><CancelButton slug={ctx.org.slug} kind="purchase" id={p.id} /></Td>}
             </tr>
           ))}
         </Table>
@@ -70,6 +72,8 @@ export default async function PurchasesPage({ params }: { params: Promise<{ orgS
           )}
         </section>
       )}
+
+      <CancelHistory orgId={ctx.org.id} kinds={["purchase"]} currency={ctx.currency} />
     </div>
   );
 }

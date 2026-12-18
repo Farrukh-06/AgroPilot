@@ -317,3 +317,17 @@ export async function deleteHarvest(_: FormState, fd: FormData) {
     return { error: data?.length ? null : { message: "err.harvest_posted" } };
   });
 }
+
+/* ---------------- cancel (Ləğv et) ---------------- */
+// Undoes a mistaken record and everything it posted (stock, income, payments). The database function
+// checks the real permission per kind and refuses when later records depend on this one.
+export async function cancelRecord(_: FormState, fd: FormData): Promise<FormState> {
+  const p = base.extend({
+    kind: z.enum(["sale", "purchase", "payment", "expense", "transfer", "stock_in"]), id: z.uuid("err.required"),
+  }).safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: first(p.error) };
+  const ctx = await getOrgContext(p.data.slug);
+  if (!ctx) return { error: "err.not_allowed" };
+  const res = await run(ctx, p.data.requestId, (s) => s.rpc("cancel_record", { p_org: ctx.org.id, p_kind: p.data.kind, p_id: p.data.id }));
+  return res?.message ? { message: "msg.cancelled" } : res;
+}
