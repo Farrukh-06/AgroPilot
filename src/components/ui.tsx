@@ -6,7 +6,7 @@ export const inputCls =
 
 export function Field(props: {
   label: string; name: string; type?: string; required?: boolean; placeholder?: string;
-  autoComplete?: string; defaultValue?: string; step?: string; min?: string; maxLength?: number;
+  autoComplete?: string; defaultValue?: string; step?: string; min?: string; max?: string; maxLength?: number;
 }) {
   const { label, ...rest } = props;
   return (

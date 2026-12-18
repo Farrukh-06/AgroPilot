@@ -336,6 +336,39 @@ export async function deleteTreatment(_: FormState, fd: FormData) {
     s.rpc("delete_treatment", { p_org: c.org.id, p_id: d.id }));
 }
 
+/* ---------------- irrigation (suvarma) ---------------- */
+const optMin = z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number("err.number").int("err.number").min(1, "err.positive").max(1440, "err.number").optional());
+const optPos = z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number("err.number").positive("err.positive").optional());
+const optRange = (max: number) => z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number("err.number").min(0, "err.positive").max(max, "err.number").optional());
+export async function recordIrrigation(_: FormState, fd: FormData) {
+  return act(fd, base.extend({
+    siteId: z.uuid("err.required"), cycleId: optUuid, date, duration: optMin, water: optPos, ec: optRange(20), ph: optRange(14),
+    productId: optUuid, qty: optNonNeg, warehouseId: optUuid, operator: optText(80), notes: optText(500),
+  }), "production.write", (d, c, s) => {
+    if (d.qty && !c.permissions.has("inventory.write")) return Promise.resolve({ error: { message: "err.not_allowed" } });
+    return s.rpc("record_irrigation", {
+      p_org: c.org.id, p_site: d.siteId, p_cycle: d.cycleId ?? null, p_date: d.date, p_duration: d.duration ?? null, p_water: d.water ?? null,
+      p_ec: d.ec ?? null, p_ph: d.ph ?? null, p_product: d.productId ?? null, p_qty: d.qty ?? null, p_warehouse: d.warehouseId ?? null,
+      p_operator: d.operator ?? null, p_notes: d.notes ?? null,
+    });
+  });
+}
+export async function deleteIrrigation(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", (d, c, s) =>
+    s.rpc("delete_irrigation", { p_org: c.org.id, p_id: d.id }));
+}
+export async function saveIrrigationPlan(_: FormState, fd: FormData) {
+  return act(fd, base.extend({
+    siteId: z.uuid("err.required"), every: z.coerce.number("err.number").int("err.number").min(1, "err.positive").max(60, "err.number"),
+    duration: optMin, water: optPos, notes: optText(300),
+  }), "production.write", (d, c, s) =>
+    s.rpc("save_irrigation_plan", { p_org: c.org.id, p_site: d.siteId, p_every: d.every, p_duration: d.duration ?? null, p_water: d.water ?? null, p_notes: d.notes ?? null }));
+}
+export async function deleteIrrigationPlan(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", (d, c, s) =>
+    s.rpc("delete_irrigation_plan", { p_org: c.org.id, p_id: d.id }));
+}
+
 export async function deleteHarvest(_: FormState, fd: FormData) {
   return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", async (d, c, s) => {
     const { data, error } = await s.from("harvests").delete().eq("id", d.id).eq("organization_id", c.org.id).select("id");

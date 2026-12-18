@@ -24,7 +24,7 @@ export async function createClient() {
 /** Tables and views that belong to one organization (they have an organization_id column). */
 const ORG_SCOPED = new Set([
   "audit_logs", "billing_payments", "cost_centers", "crop_cycles", "crop_treatments", "customer_balances", "customers",
-  "expenses", "harvests", "incomes", "organization_activities", "organization_invitations", "organization_members",
+  "expenses", "harvests", "incomes", "irrigation_events", "irrigation_plans", "organization_activities", "organization_invitations", "organization_members",
   "organization_profiles", "organization_settings", "organization_subscriptions", "payments", "product_categories",
   "products", "purchase_balances", "purchase_items", "purchases", "request_keys", "sale_balances", "sale_items", "sales",
   "stock_batches", "stock_movements", "supplier_balances", "suppliers", "warehouses",

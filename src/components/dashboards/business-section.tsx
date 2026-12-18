@@ -252,12 +252,24 @@ async function ProductionSection({ ctx, locale, biz }: Props & { biz: BusinessTy
   // Greenhouse extras: crops still inside a spraying waiting period, and the season's average cost per kg.
   const hasTreatments = biz.modules.includes("treatments");
   const hasCosts = biz.modules.includes("crop-costs") && ctx.permissions.has("finance.read");
-  const [phiR, costR] = await Promise.all([
+  const hasIrrigation = biz.modules.includes("irrigation");
+  const [phiR, costR, planR, irrR] = await Promise.all([
     hasTreatments
       ? s.from("crop_treatments").select("crop_cycle_id,safe_harvest_on").eq("organization_id", ctx.org.id).gt("safe_harvest_on", todayIso).order("safe_harvest_on", { ascending: false })
       : Promise.resolve({ data: [] as Row[] }),
     hasCosts ? s.rpc("crop_cost_report", { p_org: ctx.org.id }) : Promise.resolve({ data: null }),
+    hasIrrigation ? s.from("irrigation_plans").select("cost_center_id,every_days").eq("organization_id", ctx.org.id) : Promise.resolve({ data: [] as Row[] }),
+    hasIrrigation
+      ? s.from("irrigation_events").select("cost_center_id,irrigated_on").eq("organization_id", ctx.org.id).gte("irrigated_on", addDays(todayIso, -120)).order("irrigated_on", { ascending: false }).limit(1000)
+      : Promise.resolve({ data: [] as Row[] }),
   ]);
+  // Sites whose irrigation schedule says water today (or earlier).
+  const lastWater = new Map<string, string>();
+  for (const r of (irrR.data ?? []) as Row[]) if (!lastWater.has(r.cost_center_id)) lastWater.set(r.cost_center_id, r.irrigated_on);
+  const waterDue = ((planR.data ?? []) as Row[])
+    .filter((p) => siteName.has(p.cost_center_id))
+    .map((p) => { const last = lastWater.get(p.cost_center_id); return { id: p.cost_center_id as string, late: last ? addDays(last, p.every_days) < todayIso : false, due: !last || addDays(last, p.every_days) <= todayIso }; })
+    .filter((x) => x.due);
   const phiLock = new Map<string, string>();
   for (const r of (phiR.data ?? []) as Row[]) if (!phiLock.has(r.crop_cycle_id)) phiLock.set(r.crop_cycle_id, r.safe_harvest_on);
   const costCycles = ((costR.data as { cycles?: Row[] } | null)?.cycles ?? []).filter((c) => c.stage !== "completed" && num(c.kg) > 0);
@@ -270,6 +282,11 @@ async function ProductionSection({ ctx, locale, biz }: Props & { biz: BusinessTy
         <Link href={`/${slug}/treatments`} className="block rounded-xl border border-red-200 bg-red-50/70 px-5 py-3 text-sm text-red-800 hover:bg-red-50" data-testid="phi-banner">
           <b>Gözləmə müddəti:</b>{" "}
           {[...phiLock].map(([id, d]) => `${cycleMap.get(id)?.crop ?? "Əkin"}${cycleMap.get(id)?.cost_center_id ? ` (${siteName.get(cycleMap.get(id)!.cost_center_id) ?? ""})` : ""} — ${formatDate(d, locale)}-dək`).join(", ")} yığım olmaz. Dərmanlama jurnalına bax →
+        </Link>
+      )}
+      {waterDue.length > 0 && (
+        <Link href={`/${slug}/irrigation`} className={`block rounded-xl border px-5 py-3 text-sm hover:opacity-90 ${waterDue.some((x) => x.late) ? "border-red-200 bg-red-50/70 text-red-800" : "border-sky-200 bg-sky-50/70 text-sky-900"}`} data-testid="irrigation-banner">
+          <b>Bu gün suvarılmalı:</b> {waterDue.map((x) => `${siteName.get(x.id)}${x.late ? " (gecikir)" : ""}`).join(", ")}. Suvarma qrafikinə bax →
         </Link>
       )}
       {avgCost != null && (
