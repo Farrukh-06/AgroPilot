@@ -26,7 +26,7 @@ export default async function PaymentsPage({ params, searchParams }: {
   const supabase = await createOrgClient(ctx.org.id);
   const slug = ctx.org.slug;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const canCancelIn = ctx.permissions.has("sales.write") || ctx.permissions.has("finance.write");
+  const canCancelIn = ctx.permissions.has("finance.write");
   const canCancelOut = ctx.permissions.has("finance.write");
   const canCancelAny = canCancelIn || canCancelOut;
   const todayIso = today(ctx.timezone);

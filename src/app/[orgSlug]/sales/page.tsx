@@ -70,7 +70,7 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
       <section className="grid gap-4 2xl:grid-cols-3">
         <div className="2xl:col-span-2">
           <Card title="Son satışlar">
-            <Table head={[t("common.date"), t("common.customer"), t("common.total"), t("common.paid"), t("common.outstanding"), t("common.status"), ...(can("sales.write") ? [""] : [])]} empty={sales.length === 0 ? "Hələ satış qeyd edilməyib." : undefined}>
+            <Table head={[t("common.date"), t("common.customer"), t("common.total"), t("common.paid"), t("common.outstanding"), t("common.status"), ...(can("sales.write") && can("finance.write") ? [""] : [])]} empty={sales.length === 0 ? "Hələ satış qeyd edilməyib." : undefined}>
               {sales.slice(0, 25).map((s) => (
                 <tr key={s.id} className="hover:bg-neutral-50/70">
                   <Td>{formatDate(s.sale_date, locale)}</Td>
@@ -79,7 +79,7 @@ export default async function SalesPage({ params }: { params: Promise<{ orgSlug:
                   <Td right>{money(num(s.paid_amount))}</Td>
                   <Td right>{money(num(s.outstanding_amount))}</Td>
                   <Td>{num(s.outstanding_amount) <= 0 ? <Badge tone="green">{t("dash.status.paid")}</Badge> : num(s.paid_amount) > 0 ? <Badge tone="amber">{t("dash.status.partial")}</Badge> : <Badge tone="red">{t("dash.status.unpaid")}</Badge>}</Td>
-                  {can("sales.write") && <Td right><CancelButton slug={ctx.org.slug} kind="sale" id={s.id} /></Td>}
+                  {can("sales.write") && can("finance.write") && <Td right><CancelButton slug={ctx.org.slug} kind="sale" id={s.id} /></Td>}
                 </tr>
               ))}
             </Table>

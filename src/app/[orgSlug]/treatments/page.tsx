@@ -185,7 +185,7 @@ export default async function TreatmentsPage({ params, searchParams }: {
                   <span className="block text-xs text-neutral-500">{r.phi_days} gün</span>
                 </Td>
                 <Td right>
-                  {canWrite && (
+                  {canWrite && (!r.expense_id || ctx.permissions.has("finance.write")) && (
                     <ActionForm action={deleteTreatment} submitLabel="Sil" variant="subtle" bare className="flex flex-col items-end gap-1 [&_[role=alert]]:w-56 [&_[role=alert]]:whitespace-normal [&_[role=alert]]:text-xs"
                       confirm={r.expense_id ? "Bu qeyd silinsin? Anbardan silinən preparat geri qaytarılacaq və xərci ləğv olunacaq." : "Bu dərmanlama qeydi silinsin?"}>
                       <input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={r.id} />

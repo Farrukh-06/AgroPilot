@@ -52,7 +52,7 @@ export default async function MovementsPage({ params, searchParams }: { params: 
   const pages = Math.max(1, Math.ceil(total / PAGE));
   const href = (p: number) => `/${slug}/stock-movements?${new URLSearchParams({ ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)), page: String(p) })}`;
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  const canCancel = ctx.permissions.has("inventory.write");
+  const canCancel = ctx.permissions.has("inventory.write") && ctx.permissions.has("finance.write");
   // What "Ləğv et" on a movement row undoes. Sale / purchase rows are cancelled from their own pages.
   const cancelOf = (m: Row): { kind: CancelKind; id: string } | null => {
     if (m.transfer_id) return m.movement_type === "transfer_in" ? { kind: "transfer", id: m.transfer_id } : null;

@@ -16,10 +16,10 @@ export default async function ExpensesPage({ params }: { params: Promise<{ orgSl
   const biz = businessConfig(ctx.businessType);
   const supabase = await createOrgClient(ctx.org.id);
   const money = (n: number) => formatMoney(n, locale, ctx.currency);
-  // Manual expenses need finance rights; stock consumption / write-offs need inventory rights.
-  const canCancel = (src: string) => src === "manual" ? ctx.permissions.has("finance.write")
+  // Cancelling is for owner/admin/manager (finance.write); stock consumption / write-offs also need inventory rights.
+  const canCancel = (src: string) => !ctx.permissions.has("finance.write") ? false : src === "manual" ? ctx.permissions.has("finance.write")
     : (src === "consumption" || src === "write_off") && ctx.permissions.has("inventory.write");
-  const anyCancel = ctx.permissions.has("finance.write") || ctx.permissions.has("inventory.write");
+  const anyCancel = ctx.permissions.has("finance.write");
   const pct = (n: number) => new Intl.NumberFormat(INTL_LOCALE[locale], { style: "percent", maximumFractionDigits: 1 }).format(n);
   const todayIso = today(ctx.timezone);
   const monthStart = todayIso.slice(0, 8) + "01";
