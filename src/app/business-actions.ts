@@ -296,9 +296,15 @@ export async function updateCropStage(_: FormState, fd: FormData) {
 export async function recordHarvest(_: FormState, fd: FormData) {
   const schema = base.extend({
     cycleId: z.uuid("err.required"), date, qty: posNum, unit: optText(16), notes: optText(500),
-    productId: optUuid, warehouseId: optUuid, unitCost: optNonNeg,
+    productId: optUuid, warehouseId: optUuid, unitCost: optNonNeg, phiOk: z.string().optional(),
   });
   return act(fd, schema, "production.write", async (d, c, s) => {
+    // Pre-harvest interval: refuse a harvest inside a spraying waiting period unless the user confirms it.
+    if (d.phiOk !== "on") {
+      const { data: unsafe } = await s.from("crop_treatments").select("id").eq("organization_id", c.org.id)
+        .eq("crop_cycle_id", d.cycleId).gt("safe_harvest_on", d.date).limit(1);
+      if (unsafe?.length) return { error: { message: "err.phi_active" } };
+    }
     // Posting to stock needs both a product and a warehouse, and inventory rights.
     if (!!d.productId !== !!d.warehouseId) return { error: { message: "err.harvest_stock_pair" } };
     if (d.productId && !c.permissions.has("inventory.write")) return { error: { message: "err.not_allowed" } };
@@ -309,6 +315,27 @@ export async function recordHarvest(_: FormState, fd: FormData) {
     });
   });
 }
+/* ---------------- spraying log (dərmanlama jurnalı) ---------------- */
+const optInt = z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number("err.number").int("err.number").min(0, "err.positive").max(365, "err.number").optional());
+export async function recordTreatment(_: FormState, fd: FormData) {
+  return act(fd, base.extend({
+    cycleId: z.uuid("err.required"), date, productId: optUuid, productName: optText(120), active: optText(120), target: optText(120),
+    dose: optNonNeg, doseUnit: optText(20), qty: optNonNeg, warehouseId: optUuid, phi: optInt, operator: optText(80), notes: optText(500),
+  }), "production.write", (d, c, s) => {
+    if (!d.productId && !d.productName) return Promise.resolve({ error: { message: "err.required" } });
+    if (d.qty && !c.permissions.has("inventory.write")) return Promise.resolve({ error: { message: "err.not_allowed" } });
+    return s.rpc("record_treatment", {
+      p_org: c.org.id, p_cycle: d.cycleId, p_date: d.date, p_product: d.productId ?? null, p_product_name: d.productName ?? null,
+      p_active: d.active ?? null, p_target: d.target ?? null, p_dose: d.dose ?? null, p_dose_unit: d.doseUnit ?? null,
+      p_qty: d.qty ?? null, p_warehouse: d.warehouseId ?? null, p_phi: d.phi ?? null, p_operator: d.operator ?? null, p_notes: d.notes ?? null,
+    });
+  });
+}
+export async function deleteTreatment(_: FormState, fd: FormData) {
+  return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", (d, c, s) =>
+    s.rpc("delete_treatment", { p_org: c.org.id, p_id: d.id }));
+}
+
 export async function deleteHarvest(_: FormState, fd: FormData) {
   return act(fd, base.extend({ id: z.uuid("err.required") }), "production.write", async (d, c, s) => {
     const { data, error } = await s.from("harvests").delete().eq("id", d.id).eq("organization_id", c.org.id).select("id");

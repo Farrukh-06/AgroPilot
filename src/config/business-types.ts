@@ -139,11 +139,15 @@ export const BUSINESS: Record<BusinessType, BusinessTypeConfig> = {
       employees,
     ],
     categories: ["Toxum və şitillər", "Gübrələr", "Bitki mühafizə vasitələri", "Substrat və qablaşdırma", "Yığılmış məhsul"],
-    productAttributes: [],
+    // Filled in for plant-protection products; the spraying log uses them to suggest the waiting period.
+    productAttributes: [
+      { key: "active_ingredient", label: "Təsiredici maddə", kind: "text", max: 80 },
+      { key: "phi_days", label: "Yığıma qədər gözləmə müddəti", kind: "number", min: 0, max: 365, suffix: "gün" },
+    ],
     defaultUnit: "kq",
     defaultKind: "input",
-    modules: [...COMMON_MODULES, "production", "crops", "purchases", "suppliers", "sales", "expenses"],
-    labels: { production: "İstixanalar", crops: "Əkinlər və yığım", inventory: "Resurslar və anbar", purchases: "Resurs alışı" },
+    modules: [...COMMON_MODULES, "production", "crops", "treatments", "crop-costs", "purchases", "suppliers", "sales", "expenses"],
+    labels: { production: "İstixanalar", crops: "Əkinlər və yığım", treatments: "Dərmanlama jurnalı", "crop-costs": "Maya dəyəri (1 kq)", inventory: "Resurslar və anbar", purchases: "Resurs alışı" },
     site: { singular: "İstixana", plural: "İstixanalar", unit: "m2", countKey: "greenhouse_count", areaKey: "total_area" },
     warehouseDefault: "Əsas anbar",
   },

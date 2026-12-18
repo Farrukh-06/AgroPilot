@@ -30,14 +30,19 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
   else if (show === "completed") cq = cq.eq("stage", "completed");
 
   const canStock = ctx.permissions.has("inventory.write");
-  const [cyclesR, sitesR, harvR, allActiveR, prodR, whR] = await Promise.all([
+  const [cyclesR, sitesR, harvR, allActiveR, prodR, whR, phiR] = await Promise.all([
     cq,
     supabase.from("cost_centers").select("id,name,area_unit").eq("type", ctx.businessType).eq("is_active", true).order("name"),
     supabase.from("harvests").select("id,crop_cycle_id,harvest_date,quantity,unit,notes,posted_to_stock,warehouse_id").order("harvest_date", { ascending: false }).order("created_at", { ascending: false }).limit(500),
     supabase.from("crop_cycles").select("id,crop,variety,stage,expected_harvest_on,yield_unit,cost_center_id").neq("stage", "completed").order("crop"),
     canStock ? supabase.from("products").select("id,name,unit").eq("is_active", true).order("name") : Promise.resolve({ data: [] as Row[] }),
     canStock ? supabase.from("warehouses").select("id,name").eq("is_active", true).order("name") : Promise.resolve({ data: [] as Row[] }),
+    // Spraying waiting periods still running (pre-harvest interval).
+    supabase.from("crop_treatments").select("crop_cycle_id,product_name,treated_on,safe_harvest_on").eq("organization_id", ctx.org.id)
+      .gt("safe_harvest_on", todayIso).order("safe_harvest_on", { ascending: false }),
   ]);
+  const phiLock = new Map<string, Row>();
+  for (const r of (phiR.data ?? []) as Row[]) if (!phiLock.has(r.crop_cycle_id)) phiLock.set(r.crop_cycle_id, r);
   const products = (prodR.data ?? []) as Row[];
   const warehouses = (whR.data ?? []) as Row[];
   const warehouseName = new Map(warehouses.map((w) => [w.id as string, w.name as string]));
@@ -91,7 +96,10 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
             const overdue = c.stage !== "completed" && c.expected_harvest_on && c.expected_harvest_on < todayIso;
             return (
               <tr key={c.id} className="align-top hover:bg-neutral-50/70">
-                <Td><span className="font-medium text-neutral-900">{c.crop}</span>{c.variety && <span className="text-neutral-500"> · {c.variety}</span>}</Td>
+                <Td>
+                  <span className="font-medium text-neutral-900">{c.crop}</span>{c.variety && <span className="text-neutral-500"> · {c.variety}</span>}
+                  {phiLock.has(c.id) && <span className="mt-1 block"><Badge tone="red">{formatDate(phiLock.get(c.id)!.safe_harvest_on, locale)}-dək yığım olmaz</Badge></span>}
+                </Td>
                 <Td>{c.cost_center_id ? siteName.get(c.cost_center_id) ?? "—" : "—"}</Td>
                 <Td right>{c.area != null ? `${formatNumber(num(c.area), locale, 2)} ${AREA_UNITS[site.unit]}` : "—"}</Td>
                 <Td>{c.planted_on ? formatDate(c.planted_on, locale) : "—"}</Td>
@@ -143,6 +151,20 @@ export default async function CropsPage({ params, searchParams }: { params: Prom
             ) : (
               <ActionForm action={recordHarvest} submitLabel="Yadda saxla">
                 <input type="hidden" name="slug" value={slug} />
+                {[...phiLock.keys()].some((id) => active.some((c) => c.id === id)) && (
+                  <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" data-testid="phi-warning">
+                    <p className="font-medium">Gözləmə müddəti bitməyən əkinlər:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {active.filter((c) => phiLock.has(c.id)).map((c) => (
+                        <li key={c.id}>{cycleLabel(c)} — <b>{formatDate(phiLock.get(c.id)!.safe_harvest_on, locale)}</b> tarixindən ({phiLock.get(c.id)!.product_name})</li>
+                      ))}
+                    </ul>
+                    <label className="mt-2 flex items-start gap-2 text-red-900">
+                      <input type="checkbox" name="phiOk" className="mt-0.5 h-4 w-4" />
+                      <span>Bilirəm, yenə də yığımı qeyd et (məsələn, məhsul satılmayacaq / məhv ediləcək)</span>
+                    </label>
+                  </div>
+                )}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="sm:col-span-2"><Select label="Əkin" name="cycleId" required options={active.map((c) => ({ value: c.id, label: cycleLabel(c) }))} placeholder="Seçin…" /></div>
                   <Field label="Tarix" name="date" type="date" required defaultValue={todayIso} />

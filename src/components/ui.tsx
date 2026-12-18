@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { LogoMark } from "./icons";
 
-const inputCls =
+export const inputCls =
   "app-control w-full rounded-lg border px-3 py-3 text-base outline-none transition focus:ring-2 focus:ring-primary/20";
 
 export function Field(props: {

@@ -249,8 +249,35 @@ async function ProductionSection({ ctx, locale, biz }: Props & { biz: BusinessTy
   }
   const unitLabel = AREA_UNITS[site.unit];
 
+  // Greenhouse extras: crops still inside a spraying waiting period, and the season's average cost per kg.
+  const hasTreatments = biz.modules.includes("treatments");
+  const hasCosts = biz.modules.includes("crop-costs") && ctx.permissions.has("finance.read");
+  const [phiR, costR] = await Promise.all([
+    hasTreatments
+      ? s.from("crop_treatments").select("crop_cycle_id,safe_harvest_on").eq("organization_id", ctx.org.id).gt("safe_harvest_on", todayIso).order("safe_harvest_on", { ascending: false })
+      : Promise.resolve({ data: [] as Row[] }),
+    hasCosts ? s.rpc("crop_cost_report", { p_org: ctx.org.id }) : Promise.resolve({ data: null }),
+  ]);
+  const phiLock = new Map<string, string>();
+  for (const r of (phiR.data ?? []) as Row[]) if (!phiLock.has(r.crop_cycle_id)) phiLock.set(r.crop_cycle_id, r.safe_harvest_on);
+  const costCycles = ((costR.data as { cycles?: Row[] } | null)?.cycles ?? []).filter((c) => c.stage !== "completed" && num(c.kg) > 0);
+  const costKg = costCycles.reduce((a, c) => a + num(c.kg), 0);
+  const avgCost = costKg > 0 ? costCycles.reduce((a, c) => a + num(c.direct_cost) + num(c.shared_cost), 0) / costKg : null;
+
   return (
     <>
+      {phiLock.size > 0 && (
+        <Link href={`/${slug}/treatments`} className="block rounded-xl border border-red-200 bg-red-50/70 px-5 py-3 text-sm text-red-800 hover:bg-red-50" data-testid="phi-banner">
+          <b>Gözləmə müddəti:</b>{" "}
+          {[...phiLock].map(([id, d]) => `${cycleMap.get(id)?.crop ?? "Əkin"}${cycleMap.get(id)?.cost_center_id ? ` (${siteName.get(cycleMap.get(id)!.cost_center_id) ?? ""})` : ""} — ${formatDate(d, locale)}-dək`).join(", ")} yığım olmaz. Dərmanlama jurnalına bax →
+        </Link>
+      )}
+      {avgCost != null && (
+        <Link href={`/${slug}/crop-costs`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-white px-5 py-3 text-sm hover:bg-neutral-50" data-testid="cost-strip">
+          <span className="text-neutral-600">Cari mövsümdə 1 kq məhsul orta hesabla <b className="tabular-nums text-neutral-900">{money(avgCost)}</b>-a başa gəlir</span>
+          <span className="font-medium text-green-700">Əkinlər üzrə maya dəyəri →</span>
+        </Link>
+      )}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label={site.plural} value={formatNumber(sites.length, locale, 0)} sub={`${formatNumber(area, locale, 2)} ${unitLabel} ümumi sahə`} href={`/${slug}/production`} />
         <Kpi label="Aktiv əkinlər" value={formatNumber(cycles.length, locale, 0)} sub={[...new Set(cycles.map((c) => c.crop))].slice(0, 3).join(", ") || "Əkin əlavə edin"} href={`/${slug}/crops`} />
