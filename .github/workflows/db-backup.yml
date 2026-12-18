@@ -1,0 +1,103 @@
+# Nightly encrypted backup of the AgroPilot Supabase database.
+#  - Dumps roles, schema and data with the Supabase CLI (the method Supabase documents for restores).
+#  - Proves the backup restores: loads it into a throwaway local Supabase and compares row counts with the live database.
+#  - Encrypts the files (the repository is public) and keeps them as a workflow artifact for 30 days.
+#  - Also keeps the free-plan project from pausing after 7 idle days.
+# Needs repository secrets: SUPABASE_DB_URL (Session pooler connection string) and BACKUP_PASSPHRASE.
+# Restore steps: docs/backup-restore.md
+name: Database backup
+
+on:
+  schedule:
+    - cron: "17 22 * * *" # 02:17 Baku time
+  workflow_dispatch:
+  push:
+    branches: [claude/clever-pascal-az9jwe]
+    paths: [.github/workflows/db-backup.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      LOCAL_DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+    steps:
+      - name: Check secrets
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Add the SUPABASE_DB_URL and BACKUP_PASSPHRASE repository secrets (see docs/backup-restore.md)."; exit 1
+          fi
+
+      - name: Keep the project awake
+        run: |
+          curl -fsS -o /dev/null -X POST "https://aepsqyinriuhtzrbnbrw.supabase.co/rest/v1/rpc/signup_status" \
+            -H "apikey: sb_publishable_EF6hQ5cSu6Kqk25aQk3Y-g_S1dVL-8p" -H "Content-Type: application/json" -d '{"p_code":null}'
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump the live database
+        run: |
+          mkdir -p "$RUNNER_TEMP/backup" && cd "$RUNNER_TEMP/backup"
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f data.sql --use-copy --data-only
+          echo "users in dump: $(grep -c '^COPY "auth"."users"' data.sql || true) table(s); files:"; ls -la
+
+      - name: Count rows in the live database
+        run: |
+          cat > "$RUNNER_TEMP/count.sql" <<'SQL'
+          select format('select %L || '' '' || count(*) from %I.%I', schemaname || '.' || tablename, schemaname, tablename)
+          from pg_tables
+          where schemaname in ('public', 'private') or (schemaname = 'auth' and tablename in ('users', 'identities'))
+          order by 1 \gexec
+          SQL
+          psql "$SUPABASE_DB_URL" -At -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/count.sql" > "$RUNNER_TEMP/live.txt"
+          echo "tables counted: $(wc -l < "$RUNNER_TEMP/live.txt")"
+
+      - name: Restore into a throwaway Supabase and compare
+        run: |
+          mkdir -p "$RUNNER_TEMP/verify" && cd "$RUNNER_TEMP/verify"
+          supabase init
+          sed -i 's/^major_version = .*/major_version = 17/' supabase/config.toml
+          supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,postgres-meta
+          cd "$RUNNER_TEMP/backup"
+          psql --single-transaction --variable ON_ERROR_STOP=1 \
+            --file roles.sql --file schema.sql \
+            --command 'SET session_replication_role = replica' \
+            --file data.sql --dbname "$LOCAL_DB" > /dev/null
+          psql "$LOCAL_DB" -At -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/count.sql" > "$RUNNER_TEMP/restored.txt"
+          if diff -q "$RUNNER_TEMP/live.txt" "$RUNNER_TEMP/restored.txt" > /dev/null; then
+            echo "Restore check passed: $(wc -l < "$RUNNER_TEMP/live.txt") tables have identical row counts."
+          else
+            echo "::error::Restored row counts differ from the live database in these tables:"
+            diff "$RUNNER_TEMP/live.txt" "$RUNNER_TEMP/restored.txt" | grep '^[<>]' | awk '{print $2}' | sort -u
+            exit 1
+          fi
+
+      - name: Encrypt
+        id: pack
+        run: |
+          name="agropilot-db-$(date -u +%Y-%m-%d-%H%M)"
+          tar -C "$RUNNER_TEMP" -czf - backup | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+            --symmetric --cipher-algo AES256 -o "$RUNNER_TEMP/$name.tar.gz.gpg" 3<<<"$BACKUP_PASSPHRASE"
+          rm -rf "$RUNNER_TEMP/backup"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          ls -la "$RUNNER_TEMP/$name.tar.gz.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.pack.outputs.name }}
+          path: ${{ runner.temp }}/${{ steps.pack.outputs.name }}.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
