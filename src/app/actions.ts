@@ -12,6 +12,7 @@ import { getOnboardingState } from "@/lib/org-context";
 import { BUSINESS, BUSINESS_TYPES, type BusinessTypeConfig } from "@/config/business-types";
 import { parseDetails } from "@/lib/business-details";
 import { safeNext } from "@/lib/safe-next";
+import { LEGAL_VERSION } from "@/lib/legal";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -96,7 +97,8 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: invite ? { full_name: parsed.data.fullName, signup_invite: invite } : { full_name: parsed.data.fullName },
+      // Which version of the terms and privacy policy the person accepted, and when (shown under the sign-up button).
+      data: { full_name: parsed.data.fullName, ...(invite ? { signup_invite: invite } : {}), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() },
       emailRedirectTo: `${await siteUrl()}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     },
   });

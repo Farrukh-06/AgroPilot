@@ -152,7 +152,7 @@ export default function LandingPage() {
 
       <footer className="landing-footer">
         <div className="site-wrap footer-main"><div className="footer-brand"><BrandMark /><p>Aqrar biznesin idarə edilməsində aydın və sadə yanaşma.</p></div><nav aria-label="Altbilgi naviqasiyası"><a href="#platform">Platforma</a><a href="#operations">Əməliyyatlar</a><a href="#pricing">Qiymətlər</a><a href="#faq">Suallar</a><a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Əlaqə</a></nav><div className="footer-auth"><Link href="/sign-in">Daxil ol</Link><a href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Qoşulmaq istəyirəm</a></div></div>
-        <div className="site-wrap footer-bottom"><span>© {new Date().getFullYear()} AgroPilot</span><span>Aqrar biznesin idarəetmə platforması</span></div>
+        <div className="site-wrap footer-bottom"><span>© {new Date().getFullYear()} AgroPilot</span><span className="footer-legal"><Link href="/mexfilik">Məxfilik siyasəti</Link><Link href="/sertler">İstifadə şərtləri</Link></span></div>
       </footer>
     </main>
   );

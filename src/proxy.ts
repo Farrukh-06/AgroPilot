@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
 const AUTH_PAGES = ["/sign-in", "/sign-up", "/forgot-password"];
+/** Privacy policy and terms must be readable without an account (linked from sign-up and the landing page). */
+const LEGAL_PAGES = ["/mexfilik", "/sertler"];
 
 function redirectTo(request: NextRequest, path: string, from: NextResponse) {
   const res = NextResponse.redirect(new URL(path, request.url));
@@ -13,7 +15,7 @@ function redirectTo(request: NextRequest, path: string, from: NextResponse) {
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   // Google Search Console ownership file (public/google….html) must be reachable without a login.
-  const isPublic = path === "/" || path === "/robots.txt" || path === "/sitemap.xml" || /^\/google[0-9a-f]+\.html$/.test(path) || AUTH_PAGES.includes(path) || path.startsWith("/auth/");
+  const isPublic = path === "/" || path === "/robots.txt" || path === "/sitemap.xml" || /^\/google[0-9a-f]+\.html$/.test(path) || AUTH_PAGES.includes(path) || LEGAL_PAGES.includes(path) || path.startsWith("/auth/");
   const hasSupabaseConfig = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   );
