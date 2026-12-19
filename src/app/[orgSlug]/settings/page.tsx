@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { roleLabelKey } from "@/lib/role-labels";
 import { createOrgClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import { formatDate } from "@/i18n";
@@ -23,7 +24,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ orgSl
   const canOrg = ctx.permissions.has("org.manage");
   const canMembers = ctx.permissions.has("members.manage");
   const biz = businessConfig(ctx.businessType);
-  const roleName = (k: string) => t(`role.${k}`);
+  const roleName = (k: string) => t(roleLabelKey(k, ctx.businessType));
 
   const [orgR, setR, membersR, invR] = await Promise.all([
     supabase.from("organizations").select("name,country,city,contact_phone,contact_email").eq("id", ctx.org.id).single(),

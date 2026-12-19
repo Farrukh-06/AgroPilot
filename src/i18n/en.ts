@@ -56,6 +56,7 @@ export const en = {
   "act.other": "Other agricultural business", "act.other.d": "Anything else in agriculture.",
   // roles
   "role.owner": "Owner", "role.admin": "Admin", "role.manager": "Manager", "role.staff": "Staff", "role.viewer": "Viewer",
+  "role.greenhouse.owner": "Account owner", "role.greenhouse.admin": "Owner", "role.greenhouse.manager": "Agronomist",
   // navigation
   "nav.overview": "Overview", "nav.inventory": "Inventory", "nav.products": "Products", "nav.warehouses": "Warehouses",
   "nav.stock_movements": "Stock movements", "nav.purchases": "Purchases", "nav.sales": "Sales", "nav.customers": "Customers",

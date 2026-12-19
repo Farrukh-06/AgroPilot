@@ -4,10 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { AuthCard } from "@/components/ui";
 import { signOut } from "@/app/actions";
 import { AcceptInviteForm } from "./accept-form";
+import { makeT } from "@/i18n";
+import { roleLabelKey } from "@/lib/role-labels";
 
-type Invite = { organization: string; role: string; email: string | null; valid: boolean } | null;
-
-const ROLE_AZ: Record<string, string> = { Owner: "Sahibkar", Admin: "Administrator", Manager: "Menecer", Staff: "İşçi", Viewer: "Müşahidəçi" };
+type Invite = { organization: string; role: string; role_key?: string; business_type?: string | null; email: string | null; valid: boolean } | null;
 
 export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -18,6 +18,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
 
   const { data } = await supabase.rpc("get_invitation", { p_token: token });
   const inv = data as Invite;
+  const t = makeT("az"); // the rest of this page is in Azerbaijani too
   const wrongEmail = !!inv?.email && inv.email !== (user.email ?? "").toLowerCase();
 
   return (
@@ -26,7 +27,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
         <>
           <dl className="grid grid-cols-2 gap-3 rounded-lg bg-neutral-50 p-4 text-sm">
             <div><dt className="text-neutral-500">Təşkilat</dt><dd className="font-medium text-neutral-900">{inv.organization}</dd></div>
-            <div><dt className="text-neutral-500">Rol</dt><dd className="font-medium text-neutral-900">{ROLE_AZ[inv.role] ?? inv.role}</dd></div>
+            <div><dt className="text-neutral-500">Rol</dt><dd className="font-medium text-neutral-900">{inv.role_key ? t(roleLabelKey(inv.role_key, inv.business_type)) : inv.role}</dd></div>
           </dl>
           <p className="text-sm text-neutral-500">Daxil olduğunuz hesab: <span className="font-medium text-neutral-800">{user.email}</span></p>
           <AcceptInviteForm token={token} />

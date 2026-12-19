@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { roleLabelKey } from "@/lib/role-labels";
 import { getOrgContext } from "@/lib/org-context";
 import { moduleLabel, visibleModules } from "@/config/modules";
 import { businessConfig } from "@/config/business-types";
@@ -35,7 +36,7 @@ export default async function OrgLayout({ children, params }: { children: React.
 
   return (
     <div className="min-h-screen bg-[#f5f7f6] lg:flex">
-      <Sidebar orgName={ctx.org.name} businessLabel={businessConfig(ctx.businessType).short} roleName={t(`role.${ctx.role.key}`)} email={ctx.user.email ?? ""} items={items} isAdmin={isAdmin === true} />
+      <Sidebar orgName={ctx.org.name} businessLabel={businessConfig(ctx.businessType).short} roleName={t(roleLabelKey(ctx.role.key, ctx.businessType))} email={ctx.user.email ?? ""} items={items} isAdmin={isAdmin === true} />
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
         {canBill && <BillingBanner sub={sub as Subscription | null} today={today} settingsHref={`/${ctx.org.slug}/settings#abune`} />}
         {children}

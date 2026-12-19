@@ -51,6 +51,7 @@ export const ru: Dict = {
   "act.agricultural_services": "Сельскохозяйственные услуги", "act.agricultural_services.d": "Снабжение, дистрибуция и полевые услуги.",
   "act.other": "Прочий агробизнес", "act.other.d": "Другие направления в сельском хозяйстве.",
   "role.owner": "Владелец", "role.admin": "Администратор", "role.manager": "Менеджер", "role.staff": "Сотрудник", "role.viewer": "Наблюдатель",
+  "role.greenhouse.owner": "Владелец аккаунта", "role.greenhouse.admin": "Владелец", "role.greenhouse.manager": "Агроном",
   "nav.overview": "Обзор", "nav.inventory": "Запасы", "nav.products": "Товары", "nav.warehouses": "Склады",
   "nav.stock_movements": "Движение запасов", "nav.purchases": "Закупки", "nav.sales": "Продажи", "nav.customers": "Клиенты",
   "nav.suppliers": "Поставщики", "nav.income": "Доходы", "nav.expenses": "Расходы", "nav.payments": "Платежи",

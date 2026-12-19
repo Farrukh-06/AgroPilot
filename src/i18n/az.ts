@@ -51,6 +51,7 @@ export const az: Dict = {
   "act.agricultural_services": "Kənd təsərrüfatı xidmətləri", "act.agricultural_services.d": "Təchizat, paylama və sahə xidmətləri.",
   "act.other": "Digər aqrar biznes", "act.other.d": "Kənd təsərrüfatının digər sahələri.",
   "role.owner": "Sahibkar", "role.admin": "Administrator", "role.manager": "Menecer", "role.staff": "İşçi", "role.viewer": "Müşahidəçi",
+  "role.greenhouse.owner": "Hesab sahibi", "role.greenhouse.admin": "Sahibkar", "role.greenhouse.manager": "Aqronom",
   "nav.overview": "İcmal", "nav.inventory": "Ehtiyatlar", "nav.products": "Məhsullar", "nav.warehouses": "Anbarlar",
   "nav.stock_movements": "Ehtiyat hərəkətləri", "nav.purchases": "Satınalmalar", "nav.sales": "Satışlar", "nav.customers": "Müştərilər",
   "nav.suppliers": "Təchizatçılar", "nav.income": "Gəlirlər", "nav.expenses": "Xərclər", "nav.payments": "Ödənişlər",
