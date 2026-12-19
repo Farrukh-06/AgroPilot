@@ -28,7 +28,7 @@ export function SignUpForm({ next, invite }: { next?: string; invite?: string })
           <span>
             <Link href="/sertler" target="_blank" className="text-primary hover:underline">İstifadə şərtlərini</Link> və{" "}
             <Link href="/mexfilik" target="_blank" className="text-primary hover:underline">Məxfilik siyasətini</Link> oxudum və qəbul edirəm.
-            Fərdi məlumatlarımın bu sənədlərə uyğun emalına, o cümlədən Azərbaycandan kənarda (Avropa İttifaqı) yerləşən serverlərdə saxlanmasına razılıq verirəm.
+            Məlumatlarımın bu sənədlərdə göstərilən qaydada emalına və şifrələnmiş serverlərdə saxlanmasına razılıq verirəm.
           </span>
         </label>
         <FormMessage state={state} />

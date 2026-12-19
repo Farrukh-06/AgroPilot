@@ -46,7 +46,7 @@ export default function PrivacyPage() {
         <p>
           Məlumatları sizinlə bağlanan xidmət razılaşmasını (<Link className="text-green-700 hover:underline" href="/sertler">İstifadə şərtləri</Link>)
           icra etmək üçün və qeydiyyat zamanı ayrıca işarələyərək verdiyiniz açıq razılıq əsasında emal edirik. Bu razılıq məlumatların
-          Azərbaycandan kənarda saxlanmasını da əhatə edir (bax: bənd 7). Razılığın verildiyi tarix və sənədlərin versiyası hesabınızda qeyd olunur.
+          7-ci bənddə göstərilən serverlərdə saxlanmasını da əhatə edir. Razılığın verildiyi tarix və sənədlərin versiyası hesabınızda qeyd olunur.
           Razılığınızı istənilən vaxt yazılı müraciətlə geri götürə bilərsiniz, lakin bu halda xidmətdən istifadəni davam etdirmək mümkün olmaya bilər.
         </p>
       </Section>
@@ -55,8 +55,8 @@ export default function PrivacyPage() {
         <p>
           AgroPilot-a daxil etdiyiniz müştəri, təchizatçı və işçi məlumatlarına görə məsuliyyət sizin biznesinizin üzərindədir: bu məlumatların
           mülkiyyətçisi sizin biznesinizdir, AgroPilot isə onları yalnız sizin tapşırığınızla və sizə xidmət göstərmək üçün emal edən operatordur.
-          Bu məlumatları daxil etməklə onları qanuni əsasla (lazım olduqda həmin şəxslərin razılığı ilə) topladığınızı və AgroPilot-da, o cümlədən
-          Azərbaycandan kənarda yerləşən serverlərdə saxlamaq hüququnuz olduğunu təsdiq edirsiniz. Bu şəxslər öz məlumatları ilə bağlı
+          Bu məlumatları daxil etməklə onları qanuni əsasla (lazım olduqda həmin şəxslərin razılığı ilə) topladığınızı və AgroPilot-da (7-ci bənddə
+          göstərilən serverlərdə) saxlamaq hüququnuz olduğunu təsdiq edirsiniz. Bu şəxslər öz məlumatları ilə bağlı
           müraciət etdikdə, sorğunu ilk növbədə sizin biznesinizə yönləndiririk.
         </p>
       </Section>
@@ -69,18 +69,22 @@ export default function PrivacyPage() {
         ]} />
       </Section>
 
-      <Section n={7} title="Xidmət təminatçıları və məlumatların harada saxlanması">
-        <p>Platformanı işlətmək üçün aşağıdakı etibarlı təminatçılardan istifadə edirik. Onlar məlumatlarınızı yalnız bizim adımıza emal edirlər:</p>
+      <Section n={7} title="Məlumatlarınız harada və necə qorunur">
+        <p>
+          Məlumatlarınız dünyanın aparıcı bulud infrastrukturunda (Amazon Web Services), Almaniyanın Frankfurt şəhərindəki məlumat mərkəzində
+          saxlanılır. Bu, banklar və böyük şirkətlərin də istifadə etdiyi infrastrukturdur. Məlumatlar həm ötürülərkən, həm də saxlanılarkən
+          şifrələnir və hər biznesin qeydləri digərlərindən ayrı saxlanılır. Platformanı işlətmək üçün aşağıdakı təminatçılardan istifadə edirik;
+          onlar məlumatlarınızı yalnız bizim adımıza emal edir və heç bir başqa məqsədlə istifadə etmirlər:
+        </p>
         <List items={[
-          <><b>Supabase</b> — verilənlər bazası və hesablara giriş. Məlumatlar Avropa İttifaqında, Frankfurt (Almaniya) serverlərində saxlanılır.</>,
+          <><b>Supabase</b> — verilənlər bazası və hesablara giriş (Frankfurt, Almaniya).</>,
           <><b>Vercel</b> (ABŞ şirkəti) — veb-saytın yerləşdirilməsi. Səhifələr Frankfurt (Almaniya) serverlərində hazırlanır; şəkil və skript kimi statik fayllar Vercel-in dünya üzrə serverlər şəbəkəsindən ən yaxın nöqtədən göndərilir.</>,
           <><b>Google (Gmail)</b> — sizinlə e-poçt yazışmaları üçün.</>,
           <><b>GitHub</b> (ABŞ şirkəti) — ehtiyat nüsxələrin saxlanması. Nüsxələr yüklənmədən əvvəl şifrələnir və 30 gündən sonra avtomatik silinir.</>,
         ]} />
         <p>
-          Bu o deməkdir ki, məlumatlarınız Azərbaycandan kənarda (əsasən Avropa İttifaqında, qismən ABŞ şirkətlərinin xidmətlərində) emal olunur.
-          “Fərdi məlumatlar haqqında” Qanunun 14-cü maddəsinə uyğun olaraq bu ötürmə qeydiyyat zamanı verdiyiniz açıq razılığa və xidmət
-          razılaşmasının icrası zərurətinə əsaslanır. Təminatçıların hamısı məlumatları ötürülmə zamanı və saxlanılarkən şifrələyir.
+          Serverlər Azərbaycandan kənarda yerləşdiyi üçün “Fərdi məlumatlar haqqında” Qanunun 14-cü maddəsinə uyğun olaraq bu, qeydiyyat zamanı
+          verdiyiniz razılığa və xidmət razılaşmasının icrası zərurətinə əsaslanır.
         </p>
       </Section>
 
