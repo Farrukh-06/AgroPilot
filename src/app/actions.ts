@@ -62,7 +62,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
     saved = (s as { locale?: string } | null)?.locale;
   }
   if (isLocale(saved)) await writeLocaleCookie(saved);
-  redirect(safeNext(formData.get("next")) ?? "/", RedirectType.replace);
+  redirect(safeNext(formData.get("next")) ?? "/hesabim", RedirectType.replace);
 }
 
 /** Maps Supabase Auth errors to dictionary keys. */
@@ -130,7 +130,7 @@ export async function updatePassword(_: FormState, formData: FormData): Promise<
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: "err.generic" };
-  redirect("/", RedirectType.replace);
+  redirect("/hesabim", RedirectType.replace);
 }
 
 export async function signOut() {

@@ -21,7 +21,7 @@ export function AdminShell({ email, active, sub, children }: { email: string; ac
             {tab("/admin/invites", "Dəvətlər", active === "invites")}
             {tab("/admin/users", "İstifadəçilər", active === "users")}
             {tab("/admin/notices", "Xəbərdarlıqlar", active === "notices")}
-            <a href="/" className="ml-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Tətbiqə qayıt</a>
+            <a href="/hesabim" className="ml-1 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50">Tətbiqə qayıt</a>
           </nav>
         </div>
       </header>

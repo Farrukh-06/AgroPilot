@@ -21,7 +21,10 @@ const faqs = [
   { q: "Qiymətlər necə müəyyən edilir?", a: "Qiymət məlumatları hələ dərc edilməyib. Biznesinizin ehtiyaclarını müzakirə etmək və aktual məlumat almaq üçün komandamızla əlaqə saxlayın." },
 ];
 
-function LandingHeader() {
+/** Where a signed-in visitor's "my account" links go (resolves their workspace on the server). */
+const ACCOUNT_URL = "/hesabim";
+
+function LandingHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="landing-header">
       <div className="site-wrap header-inner">
@@ -33,8 +36,14 @@ function LandingHeader() {
           <a href="#faq">Tez-tez verilən suallar</a>
         </nav>
         <div className="header-actions">
-          <Link className="nav-sign-in" href="/sign-in">Daxil ol</Link>
-          <a className="button button-primary button-nav" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Başlayın <ArrowIcon /></a>
+          {signedIn ? (
+            <Link className="button button-primary button-nav" href={ACCOUNT_URL} prefetch={false}>Hesabıma keç <ArrowIcon /></Link>
+          ) : (
+            <>
+              <Link className="nav-sign-in" href="/sign-in">Daxil ol</Link>
+              <a className="button button-primary button-nav" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Başlayın <ArrowIcon /></a>
+            </>
+          )}
         </div>
         <details className="mobile-menu">
           <summary aria-label="Naviqasiya menyusunu aç"><span /><span /></summary>
@@ -43,7 +52,7 @@ function LandingHeader() {
             <a href="#operations">İş prinsipi</a>
             <a href="#pricing">Qiymətlər</a>
             <a href="#faq">Tez-tez verilən suallar</a>
-            <Link href="/sign-in">Daxil ol</Link>
+            {signedIn ? <Link href={ACCOUNT_URL} prefetch={false}>Hesabıma keç</Link> : <Link href="/sign-in">Daxil ol</Link>}
           </nav>
         </details>
       </div>
@@ -51,10 +60,10 @@ function LandingHeader() {
   );
 }
 
-export default function LandingPage() {
+export default function LandingPage({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <main className="landing-page">
-      <LandingHeader />
+      <LandingHeader signedIn={signedIn} />
       <div className="hero-band">
       <section className="hero-section site-wrap" aria-labelledby="hero-title">
         <div className="hero-copy">
@@ -151,7 +160,7 @@ export default function LandingPage() {
       <section className="closing-section site-wrap"><div><span className="eyebrow eyebrow-light">BİZNESİNİZƏ AYDIN BAXIŞ</span><h2>İrəliyə daha aydın baxış üçün imkan yaradın.</h2><p>Aqrar biznesinizi praktik və vahid iş məkanında idarə edin.</p></div><a className="button button-light" href={ACCESS_URL} target="_blank" rel="noopener noreferrer">AgroPilot-a başlayın <ArrowIcon /></a></section>
 
       <footer className="landing-footer">
-        <div className="site-wrap footer-main"><div className="footer-brand"><BrandMark /><p>Aqrar biznesin idarə edilməsində aydın və sadə yanaşma.</p></div><nav aria-label="Altbilgi naviqasiyası"><a href="#platform">Platforma</a><a href="#operations">Əməliyyatlar</a><a href="#pricing">Qiymətlər</a><a href="#faq">Suallar</a><a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Əlaqə</a></nav><div className="footer-auth"><Link href="/sign-in">Daxil ol</Link><a href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Qoşulmaq istəyirəm</a></div></div>
+        <div className="site-wrap footer-main"><div className="footer-brand"><BrandMark /><p>Aqrar biznesin idarə edilməsində aydın və sadə yanaşma.</p></div><nav aria-label="Altbilgi naviqasiyası"><a href="#platform">Platforma</a><a href="#operations">Əməliyyatlar</a><a href="#pricing">Qiymətlər</a><a href="#faq">Suallar</a><a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">Əlaqə</a></nav><div className="footer-auth">{signedIn ? <Link href={ACCOUNT_URL} prefetch={false}>Hesabıma keç</Link> : <Link href="/sign-in">Daxil ol</Link>}<a href={ACCESS_URL} target="_blank" rel="noopener noreferrer">Qoşulmaq istəyirəm</a></div></div>
         <div className="site-wrap footer-bottom"><span>© {new Date().getFullYear()} AgroPilot</span><span className="footer-legal"><Link href="/mexfilik">Məxfilik siyasəti</Link><Link href="/sertler">İstifadə şərtləri</Link></span></div>
       </footer>
     </main>

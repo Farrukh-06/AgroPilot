@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
     const next = isSafeNext(path) ? `?next=${encodeURIComponent(path)}` : "";
     return redirectTo(request, `/sign-in${next}`, response);
   }
-  if (user && AUTH_PAGES.includes(path)) return redirectTo(request, "/", response);
+  if (user && AUTH_PAGES.includes(path)) return redirectTo(request, "/hesabim", response);
   return response;
 }
 

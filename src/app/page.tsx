@@ -1,6 +1,4 @@
-import { redirect } from "next/navigation";
 import LandingPage from "@/components/landing-page";
-import { getWorkspacePath } from "@/lib/org-context";
 import { createClient } from "@/lib/supabase/server";
 import type { Metadata } from "next";
 
@@ -27,10 +25,6 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user) {
-    const workspacePath = await getWorkspacePath(supabase, user.id);
-    redirect(workspacePath ?? "/onboarding");
-  }
-
-  return <LandingPage />;
+  // Signed-in visitors see the landing page too, with a "go to my account" button instead of sign-in.
+  return <LandingPage signedIn={!!user} />;
 }
