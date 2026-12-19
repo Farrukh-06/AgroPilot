@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirect, RedirectType } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -62,7 +62,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
     saved = (s as { locale?: string } | null)?.locale;
   }
   if (isLocale(saved)) await writeLocaleCookie(saved);
-  redirect(safeNext(formData.get("next")) ?? "/");
+  redirect(safeNext(formData.get("next")) ?? "/", RedirectType.replace);
 }
 
 /** Maps Supabase Auth errors to dictionary keys. */
@@ -106,7 +106,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   if (error) return { error: authError(error) };
   // Supabase returns a user with no identities when the email is already registered (anti-enumeration).
   if (data.user && (data.user.identities?.length ?? 0) === 0) return { error: "err.email_taken" };
-  if (data.session) redirect(next ?? "/onboarding");
+  if (data.session) redirect(next ?? "/onboarding", RedirectType.replace);
   return { message: "auth.account_created" };
 }
 
@@ -130,13 +130,13 @@ export async function updatePassword(_: FormState, formData: FormData): Promise<
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: "err.generic" };
-  redirect("/");
+  redirect("/", RedirectType.replace);
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/sign-in");
+  redirect("/sign-in", RedirectType.replace);
 }
 
 const optional = (s: z.ZodString) => s.or(z.literal("")).optional();
@@ -178,7 +178,7 @@ export async function startOnboarding(_: FormState, formData: FormData): Promise
   if (error) return { error: mapDbError(error) };
   await supabase.from("profiles").update({ locale: "az" }).eq("id", user.id);
   revalidatePath("/onboarding");
-  redirect("/onboarding?step=details");
+  redirect("/onboarding?step=details", RedirectType.replace);
 }
 
 /** Step 2: type-specific details. Saves them, creates chosen inventory categories, warehouse and production sites. */
@@ -190,8 +190,8 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
   if (!user) redirect("/sign-in");
 
   const state = await getOnboardingState(supabase, user.id);
-  if (state.step === "done") redirect(`/${state.slug}/overview`);
-  if (state.step === "start") redirect("/onboarding");
+  if (state.step === "done") redirect(`/${state.slug}/overview`, RedirectType.replace);
+  if (state.step === "start") redirect("/onboarding", RedirectType.replace);
 
   const cfg = BUSINESS[state.businessType];
   const { details, error } = parseDetails(cfg, formData);
@@ -212,5 +212,5 @@ export async function completeOnboarding(_: FormState, formData: FormData): Prom
   });
   if (rpcError || !data) return { error: mapDbError(rpcError) };
   revalidatePath("/", "layout");
-  redirect(`/${(data as { slug: string }).slug}/overview`);
+  redirect(`/${(data as { slug: string }).slug}/overview`, RedirectType.replace);
 }
