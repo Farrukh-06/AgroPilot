@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { BrandMark } from "./landing-brand";
-import { LEGAL_DATE, LEGAL_EMAIL, LEGAL_PHONE } from "@/lib/legal";
+import { LEGAL_DATE, LEGAL_EMAIL, LEGAL_EXISTING_USERS_FROM, LEGAL_PHONE } from "@/lib/legal";
 
 export { LEGAL_EMAIL, LEGAL_PHONE };
 
@@ -21,7 +21,7 @@ export function LegalPage({ title, intro, children }: { title: string; intro: st
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
         <article className="legal-doc rounded-2xl border border-neutral-200 bg-white p-5 sm:p-10">
           <h1 className="text-2xl font-bold tracking-tight text-neutral-900 sm:text-3xl">{title}</h1>
-          <p className="mt-2 text-sm text-neutral-500">Qüvvəyə minmə tarixi: {LEGAL_DATE}</p>
+          <p className="mt-2 text-sm text-neutral-500">Qüvvəyə minmə tarixi: {LEGAL_DATE} (yeni istifadəçilər üçün); {LEGAL_EXISTING_USERS_FROM} (bu tarixdən əvvəl qeydiyyatdan keçmiş istifadəçilər üçün).</p>
           <p className="mt-6 text-neutral-700">{intro}</p>
           {children}
         </article>

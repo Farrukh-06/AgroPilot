@@ -17,7 +17,8 @@ export default function TermsPage() {
         <p>
           AgroPilot aqrar bizneslər üçün onlayn idarəetmə və uçot platformasıdır: anbar qalıqları, alış-satış, müştəri və təchizatçı borcları,
           ödənişlər, xərc və gəlirlər, məhsul yığımı, dərmanlama jurnalı və hesabatlar. Platforma hazırda pilot mərhələsindədir: funksiyalar
-          təkmilləşdirilə, dəyişdirilə və ya yenilərinə əvəz edilə bilər.
+          təkmilləşdirilə, dəyişdirilə və ya yenilərinə əvəz edilə bilər. Platforma “olduğu kimi” təqdim olunur: onun xətasız, fasiləsiz
+          və ya sizin konkret ehtiyaclarınıza tam uyğun olacağına zəmanət vermirik.
         </p>
       </Section>
 
@@ -77,20 +78,21 @@ export default function TermsPage() {
         ]} />
       </Section>
 
-      <Section n={8} title="Rəsmi mühasibat və məsləhət deyil">
-        <p>
-          AgroPilot idarəetmə alətidir. O, rəsmi mühasibat, vergi hesabatı və ya hüquqi sənəd sistemini əvəz etmir. Hesabatlardakı rəqəmlər sizin
-          daxil etdiyiniz qeydlərə əsaslanır; onların doğruluğuna və vergi, mühasibat öhdəliklərinizə görə siz məsuliyyət daşıyırsınız.
-          Dərmanlama jurnalındakı gözləmə müddətləri və məsləhətlər yalnız məlumat xarakterlidir: dərmanların istifadəsində məhsulun etiketinə
-          və aqronomun tövsiyəsinə əməl edin.
-        </p>
+      <Section n={8} title="Rəsmi mühasibat və peşəkar məsləhət deyil">
+        <List items={[
+          "AgroPilot idarəetmə alətidir. O, rəsmi mühasibat, vergi hesabatı, kassa aparatı və ya hüquqi sənəd sistemini əvəz etmir.",
+          "Hesabatlardakı, borclardakı, maya dəyəri və anbar qalıqlarındakı rəqəmlər sizin daxil etdiyiniz qeydlərdən avtomatik hesablanır. Onların doğruluğunu yoxlamaq, vergi və mühasibat öhdəliklərinizi yerinə yetirmək sizin məsuliyyətinizdir.",
+          "Dərmanlama jurnalındakı gözləmə (yığıma qədər) müddətləri, dozalar, suvarma və gübrələmə qeydləri sizin daxil etdiyiniz məlumata əsaslanan xatırlatmalardır, aqronomik və ya qida təhlükəsizliyi məsləhəti deyil. Preparatların istifadəsində və məhsulun yığımında preparatın etiketinə, qüvvədə olan qaydalara və aqronomun tövsiyəsinə əməl etmək sizin məsuliyyətinizdir.",
+          "Platformanın xəbərdarlığına baxmayaraq qəbul etdiyiniz qərarlara (məsələn, gözləmə müddəti bitmədən yığım, satış və ya istifadə) görə məsuliyyət sizin üzərinizdədir.",
+        ]} />
       </Section>
 
       <Section n={9} title="Xidmətin əlçatanlığı">
         <p>
           Platformanın fasiləsiz işləməsi üçün səy göstəririk, lakin texniki işlər, təminatçıların nasazlıqları və ya bizdən asılı olmayan
           səbəblərdən fasilələr ola bilər. Planlaşdırılmış böyük texniki işlər barədə əvvəlcədən xəbər verməyə çalışırıq. Məlumatların
-          müntəzəm ehtiyat nüsxəsi çıxarılır.
+          ehtiyat nüsxəsini çıxarmaq üçün ağlabatan tədbirlər görürük, lakin məlumat itkisinin heç vaxt baş verməyəcəyinə zəmanət verə bilmərik.
+          Vacib hesabat və siyahıları vaxtaşırı Excel və ya PDF formatında yükləyib saxlamağınızı tövsiyə edirik.
         </p>
       </Section>
 
@@ -102,21 +104,38 @@ export default function TermsPage() {
         </p>
       </Section>
 
-      <Section n={11} title="Şərtlərin dəyişdirilməsi">
+      <Section n={11} title="Üçüncü şəxslərin iddiaları">
         <p>
-          Bu şərtləri yeniləyə bilərik. Mühüm dəyişikliklər barədə qüvvəyə minmədən ən azı 14 gün əvvəl e-poçt və ya platforma daxilində
-          xəbərdarlıq edəcəyik. Dəyişikliklərdən sonra istifadəni davam etdirməyiniz yeni şərtləri qəbul etdiyiniz deməkdir.
+          Siz platformaya qanunsuz daxil etdiyiniz məlumatlara (məsələn, razılığı olmadan müştəri və ya işçi məlumatları), platformadan qanunsuz
+          istifadəyə və ya bu şərtləri pozmağınıza görə üçüncü şəxslərin (o cümlədən müştəri, işçi və dövlət orqanlarının) AgroPilot-a qarşı
+          irəli sürdüyü iddialardan yaranan ağlabatan xərcləri ödəməyi öhdənizə götürürsünüz.
         </p>
       </Section>
 
-      <Section n={12} title="Tətbiq olunan qanun və mübahisələr">
+      <Section n={12} title="Fors-major">
+        <p>
+          Təbii fəlakət, müharibə, elektrik və ya internet şəbəkələrində geniş miqyaslı nasazlıq, dövlət orqanlarının qərarları, xidmət
+          təminatçılarının (hostinq, verilənlər bazası) bizdən asılı olmayan dayanmaları kimi qarşısıalınmaz hallarda öhdəliklərin yerinə
+          yetirilməməsinə görə tərəflər məsuliyyət daşımır.
+        </p>
+      </Section>
+
+      <Section n={13} title="Şərtlərin dəyişdirilməsi">
+        <p>
+          Bu şərtləri yeniləyə bilərik. Mühüm dəyişikliklər barədə qüvvəyə minmədən ən azı 14 gün əvvəl e-poçt və ya platforma daxilində
+          xəbərdarlıq edəcəyik. Dəyişikliklərdən sonra istifadəni davam etdirməyiniz yeni şərtləri qəbul etdiyiniz deməkdir. Yeni şərtlərlə
+          razı deyilsinizsə, qüvvəyə minmə tarixinədək hesabınızı bağlaya və 4-cü bəndə uyğun olaraq istifadə edilməmiş tam aylar üçün geri ödəniş tələb edə bilərsiniz.
+        </p>
+      </Section>
+
+      <Section n={14} title="Tətbiq olunan qanun və mübahisələr">
         <p>
           Bu şərtlər Azərbaycan Respublikasının qanunvericiliyi ilə tənzimlənir. Mübahisələri ilk növbədə danışıqlar yolu ilə həll etməyə
           çalışırıq; razılığa gəlinmədikdə mübahisə Azərbaycan Respublikasının məhkəmələrində həll olunur.
         </p>
       </Section>
 
-      <Section n={13} title="Əlaqə">
+      <Section n={15} title="Əlaqə">
         <p>
           Suallar, ödəniş, geri qaytarma və hesabın bağlanması üçün: <a className="text-green-700 hover:underline" href={`mailto:${LEGAL_EMAIL}`}>{LEGAL_EMAIL}</a>,
           WhatsApp {LEGAL_PHONE}.

@@ -45,16 +45,19 @@ export default function PrivacyPage() {
       <Section n={4} title="Məlumatları emal etməyin əsası">
         <p>
           Məlumatları sizinlə bağlanan xidmət razılaşmasını (<Link className="text-green-700 hover:underline" href="/sertler">İstifadə şərtləri</Link>)
-          icra etmək üçün və qeydiyyat zamanı verdiyiniz razılıq əsasında emal edirik. Razılığınızı istənilən vaxt geri götürə bilərsiniz,
-          lakin bu halda xidmətdən istifadəni davam etdirmək mümkün olmaya bilər.
+          icra etmək üçün və qeydiyyat zamanı ayrıca işarələyərək verdiyiniz açıq razılıq əsasında emal edirik. Bu razılıq məlumatların
+          Azərbaycandan kənarda saxlanmasını da əhatə edir (bax: bənd 7). Razılığın verildiyi tarix və sənədlərin versiyası hesabınızda qeyd olunur.
+          Razılığınızı istənilən vaxt yazılı müraciətlə geri götürə bilərsiniz, lakin bu halda xidmətdən istifadəni davam etdirmək mümkün olmaya bilər.
         </p>
       </Section>
 
       <Section n={5} title="Müştəri və təchizatçılarınızın məlumatları">
         <p>
-          AgroPilot-a daxil etdiyiniz müştəri, təchizatçı və işçi məlumatlarına görə məsuliyyət sizin biznesinizin üzərindədir. Bu məlumatları
-          daxil etməklə onları qanuni əsasla topladığınızı və AgroPilot-da saxlamaq hüququnuz olduğunu təsdiq edirsiniz. Biz bu məlumatları
-          yalnız sizə xidmət göstərmək üçün emal edirik.
+          AgroPilot-a daxil etdiyiniz müştəri, təchizatçı və işçi məlumatlarına görə məsuliyyət sizin biznesinizin üzərindədir: bu məlumatların
+          mülkiyyətçisi sizin biznesinizdir, AgroPilot isə onları yalnız sizin tapşırığınızla və sizə xidmət göstərmək üçün emal edən operatordur.
+          Bu məlumatları daxil etməklə onları qanuni əsasla (lazım olduqda həmin şəxslərin razılığı ilə) topladığınızı və AgroPilot-da, o cümlədən
+          Azərbaycandan kənarda yerləşən serverlərdə saxlamaq hüququnuz olduğunu təsdiq edirsiniz. Bu şəxslər öz məlumatları ilə bağlı
+          müraciət etdikdə, sorğunu ilk növbədə sizin biznesinizə yönləndiririk.
         </p>
       </Section>
 
@@ -70,13 +73,14 @@ export default function PrivacyPage() {
         <p>Platformanı işlətmək üçün aşağıdakı etibarlı təminatçılardan istifadə edirik. Onlar məlumatlarınızı yalnız bizim adımıza emal edirlər:</p>
         <List items={[
           <><b>Supabase</b> — verilənlər bazası və hesablara giriş. Məlumatlar Avropa İttifaqında, Frankfurt (Almaniya) serverlərində saxlanılır.</>,
-          <><b>Vercel</b> — veb-saytın yerləşdirilməsi. Səhifələr ABŞ-dakı serverlərdə hazırlanır, yəni sorğularınız oradan keçir.</>,
+          <><b>Vercel</b> (ABŞ şirkəti) — veb-saytın yerləşdirilməsi. Səhifələr Frankfurt (Almaniya) serverlərində hazırlanır; şəkil və skript kimi statik fayllar Vercel-in dünya üzrə serverlər şəbəkəsindən ən yaxın nöqtədən göndərilir.</>,
           <><b>Google (Gmail)</b> — sizinlə e-poçt yazışmaları üçün.</>,
-          <><b>GitHub</b> — şifrələnmiş ehtiyat nüsxələrin saxlanması.</>,
+          <><b>GitHub</b> (ABŞ şirkəti) — ehtiyat nüsxələrin saxlanması. Nüsxələr yüklənmədən əvvəl şifrələnir və 30 gündən sonra avtomatik silinir.</>,
         ]} />
         <p>
-          Bu o deməkdir ki, məlumatlarınız Azərbaycandan kənarda (AB və ABŞ) emal olunur. AgroPilot-dan istifadə etməklə buna razılıq
-          verirsiniz. Təminatçıların hamısı məlumatları ötürülmə zamanı və saxlanılarkən şifrələyir.
+          Bu o deməkdir ki, məlumatlarınız Azərbaycandan kənarda (əsasən Avropa İttifaqında, qismən ABŞ şirkətlərinin xidmətlərində) emal olunur.
+          “Fərdi məlumatlar haqqında” Qanunun 14-cü maddəsinə uyğun olaraq bu ötürmə qeydiyyat zamanı verdiyiniz açıq razılığa və xidmət
+          razılaşmasının icrası zərurətinə əsaslanır. Təminatçıların hamısı məlumatları ötürülmə zamanı və saxlanılarkən şifrələyir.
         </p>
       </Section>
 
@@ -93,7 +97,7 @@ export default function PrivacyPage() {
         <List items={[
           "Bütün əlaqə HTTPS ilə şifrələnir.",
           "Hər biznesin məlumatları verilənlər bazası səviyyəsində ayrılır: bir biznesin üzvü digərinin qeydlərini görə bilməz.",
-          "İşçilərin imkanları rollarla məhdudlaşdırılır (sahibkar, administrator, menecer, işçi, müşahidəçi).",
+          "İşçilərin imkanları rollarla məhdudlaşdırılır: hər işçi yalnız ona verilən rola uyğun bölmələri görür və dəyişə bilir.",
           "Şifrələr açıq şəkildə saxlanılmır. Ehtiyat nüsxələr şifrələnmiş formada saxlanılır.",
         ]} />
         <p>Heç bir sistem tam risksiz deyil. Məlumatlarınıza təsir edən təhlükəsizlik hadisəsi baş verərsə, sizə məlumat verəcəyik.</p>

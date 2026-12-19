@@ -115,7 +115,7 @@ export default async function TreatmentsPage({ params, searchParams }: {
       )}
 
       {canWrite && (
-        <Card title="Dərmanlamanı qeyd et" help="Hər çiləməni elə həmin gün yazın. Gözləmə müddəti bitənə qədər həmin əkində yığım qeydə alınmayacaq.">
+        <Card title="Dərmanlamanı qeyd et" help="Hər çiləməni elə həmin gün yazın. Gözləmə müddəti bitənə qədər həmin əkində yığım qeydə alınmayacaq. Gözləmə müddəti və dozalar sizin daxil etdiyiniz məlumata əsaslanır və yalnız xatırlatma xarakterlidir: həmişə preparatın etiketinə və aqronomun tövsiyəsinə əməl edin.">
           {active.length === 0 ? (
             <p className="text-sm text-neutral-500">Əvvəlcə <Link href={`/${slug}/crops`} className="text-green-700 hover:underline">aktiv əkin</Link> əlavə edin.</p>
           ) : (

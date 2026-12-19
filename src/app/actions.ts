@@ -82,6 +82,8 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     .extend({ fullName: z.string().trim().min(2, "err.full_name").max(100, "err.full_name") })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: first(parsed.error) };
+  // Explicit consent (incl. storage outside Azerbaijan) is required by the Law on Personal Data; the box is checked in the browser too.
+  if (formData.get("consent") !== "on") return { error: "err.consent_required" };
   const supabase = await createClient();
   const next = safeNext(formData.get("next"));
   // Pilot phase: a new business needs an invite code (people joining an existing business via /invite/… do not).
@@ -99,7 +101,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     password: parsed.data.password,
     options: {
       // Which version of the terms and privacy policy the person accepted, and when (shown under the sign-up button).
-      data: { full_name: parsed.data.fullName, ...(invite ? { signup_invite: invite } : {}), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString() },
+      data: { full_name: parsed.data.fullName, ...(invite ? { signup_invite: invite } : {}), terms_version: LEGAL_VERSION, terms_accepted_at: new Date().toISOString(), data_transfer_consent: true },
       emailRedirectTo: `${await siteUrl()}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     },
   });

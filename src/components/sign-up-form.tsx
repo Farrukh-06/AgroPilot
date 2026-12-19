@@ -23,12 +23,16 @@ export function SignUpForm({ next, invite }: { next?: string; invite?: string })
         <Field label={t("auth.full_name")} name="fullName" required autoComplete="name" />
         <Field label={t("auth.email")} name="email" type="email" required autoComplete="email" />
         <Field label={t("auth.password_min")} name="password" type="password" required autoComplete="new-password" />
+        <label className="flex items-start gap-3 text-sm leading-relaxed text-neutral-700" data-testid="signup-consent">
+          <input type="checkbox" name="consent" required className="mt-1 h-5 w-5 shrink-0 accent-[var(--forest,#175a43)]" />
+          <span>
+            <Link href="/sertler" target="_blank" className="text-primary hover:underline">İstifadə şərtlərini</Link> və{" "}
+            <Link href="/mexfilik" target="_blank" className="text-primary hover:underline">Məxfilik siyasətini</Link> oxudum və qəbul edirəm.
+            Fərdi məlumatlarımın bu sənədlərə uyğun emalına, o cümlədən Azərbaycandan kənarda (Avropa İttifaqı) yerləşən serverlərdə saxlanmasına razılıq verirəm.
+          </span>
+        </label>
         <FormMessage state={state} />
         <SubmitButton pending={pending}>{t("auth.create_account")}</SubmitButton>
-        <p className="text-xs leading-relaxed text-neutral-500" data-testid="signup-consent">
-          Hesab yaratmaqla <Link href="/sertler" target="_blank" className="text-primary hover:underline">İstifadə şərtlərini</Link> və{" "}
-          <Link href="/mexfilik" target="_blank" className="text-primary hover:underline">Məxfilik siyasətini</Link> qəbul edir, məlumatlarınızın bu sənədlərə uyğun emalına razılıq verirsiniz.
-        </p>
       </form>
       <p className="text-sm text-neutral-500">
         {t("auth.have_account")} <Link href={`/sign-in${q}`} className="text-primary hover:underline">{t("auth.sign_in")}</Link>
