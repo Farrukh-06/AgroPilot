@@ -6,6 +6,7 @@ import { requireModule } from "@/lib/module-guard";
 import { businessConfig } from "@/config/business-types";
 import { Card, Table, Td, PageTitle, Field, Select, Badge, StatCard, TextArea } from "@/components/ui";
 import { ActionForm } from "@/components/form";
+import { SiteCycleSelect } from "@/components/site-cycle-select";
 import { recordIrrigation, deleteIrrigation, saveIrrigationPlan, deleteIrrigationPlan } from "@/app/business-actions";
 import { num, today, type Row } from "@/lib/inventory-data";
 
@@ -179,16 +180,15 @@ export default async function IrrigationPage({ params, searchParams }: {
           <ActionForm action={recordIrrigation} submitLabel="Yadda saxla">
             <input type="hidden" name="slug" value={slug} />
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <Select label={site.singular} name="siteId" required options={sites.map((s) => ({ value: s.id, label: s.name }))}
-                defaultValue={siteFilter || (sites.length === 1 ? sites[0].id : dueNow[0]?.s.id)} placeholder="Seçin…" />
+              <SiteCycleSelect siteLabel={site.singular} cycleLabel="Əkin (istəyə bağlı)"
+                sites={sites.map((s) => ({ value: s.id as string, label: s.name as string }))}
+                cycles={cycles.map((c) => ({ value: c.id as string, label: cycleLabel(c), siteId: (c.cost_center_id as string | null) ?? null }))}
+                defaultSite={siteFilter || (sites.length === 1 ? sites[0].id : dueNow[0]?.s.id)} />
               <Field label="Tarix" name="date" type="date" required defaultValue={todayIso} />
               <Field label="Müddət (dəqiqə)" name="duration" type="number" min="1" max="1440" step="1" />
               <Field label="Su (m³)" name="water" type="number" min="0" step="0.01" />
               <Field label="EC (mS/sm)" name="ec" type="number" min="0" max="20" step="0.01" placeholder="İstəyə bağlı" />
               <Field label="pH" name="ph" type="number" min="0" max="14" step="0.01" placeholder="İstəyə bağlı" />
-              {cycles.length > 0 && (
-                <div className="sm:col-span-2"><Select label="Əkin (istəyə bağlı)" name="cycleId" options={cycles.map((c) => ({ value: c.id, label: cycleLabel(c) }))} placeholder="—" /></div>
-              )}
             </div>
             {canStock && warehouses.length > 0 && products.length > 0 && (
               <fieldset className="space-y-3 rounded-xl border border-neutral-200 p-4">
